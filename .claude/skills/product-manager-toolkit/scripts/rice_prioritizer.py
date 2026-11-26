@@ -149,15 +149,18 @@ class RICECalculator:
                 current_quarter['features'].append(feature)
                 current_quarter['capacity_used'] += effort
             else:
-                # Move to next quarter
-                current_quarter['capacity_available'] = team_capacity - current_quarter['capacity_used']
-                quarters.append(current_quarter)
+                # Move to next quarter (never leave an empty quarter behind)
+                if current_quarter['features']:
+                    current_quarter['capacity_available'] = team_capacity - current_quarter['capacity_used']
+                    quarters.append(current_quarter)
                 
                 current_quarter = {
                     'quarter': len(quarters) + 1,
                     'features': [feature],
                     'capacity_used': effort,
-                    'capacity_available': team_capacity - effort
+                    'capacity_available': team_capacity - effort,
+                    # A single feature bigger than a quarter's capacity can't fit anywhere
+                    'over_capacity': effort > team_capacity
                 }
         
         if current_quarter['features']:
@@ -200,6 +203,8 @@ def format_output(features: List[Dict], analysis: Dict, roadmap: List[Dict]) -> 
     output.append("\n\n📅 SUGGESTED ROADMAP\n")
     for quarter in roadmap:
         output.append(f"\nQ{quarter['quarter']} - Capacity: {quarter['capacity_used']}/{quarter['capacity_used'] + quarter['capacity_available']} person-months")
+        if quarter.get('over_capacity'):
+            output.append("   ⚠ This feature alone exceeds a quarter's capacity: split it, or plan it across quarters")
         for feature in quarter['features']:
             output.append(f"   • {feature.get('name', 'Unnamed')} (RICE: {feature['rice_score']})")
     
