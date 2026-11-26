@@ -153,7 +153,7 @@ The exact same flows, but running on our own stack. We define the invitation ema
 
 | Role | Inherits From | Additional Capabilities |
 |------|--------------|------------------------|
-| Member |, | Profile (display name only), manual availability, org access, account switching |
+| Member | - | Profile (display name only), manual availability, org access, account switching |
 | Admin | Service | Invite users, assign/edit roles, deactivate users, multi-org management, system-wide settings, view permission table |
 | Super Admin | Platform-level | Create accounts, impersonate users (logged), internal admin tools |
 

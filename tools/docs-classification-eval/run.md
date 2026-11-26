@@ -37,7 +37,7 @@ note in the README). Give it: `product-context.md`, the classification criteria 
 `sprint-documentation-review.md` Task A, and the stories. For each story it returns:
 
 ```
-RLY-XXX | needs_docs: yes|no | priority: HIGH|MEDIUM|LOW|, 
+RLY-XXX | needs_docs: yes|no | priority: HIGH|MEDIUM|LOW|-
 ```
 
 The agent must decide from the story text alone.

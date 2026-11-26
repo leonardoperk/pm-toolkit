@@ -524,7 +524,7 @@ Just ask naturally, Claude writes the file using the installed libraries. No com
 | "Create an Excel dashboard for Sprint X" | `.xlsx` | openpyxl |
 | "Generate a PDF KB article about …" | `.pdf` | reportlab |
 | "Create a Word doc for the … PRD" | `.docx` | python-docx |
-| "Make slides from this markdown" (`/pptx` skill) | `.pptx` |, |
+| "Make slides from this markdown" (`/pptx` skill) | `.pptx` | - |
 
 > Excel formulas only recalc when opened in Excel/Sheets (no LibreOffice installed). Ask for hard-coded values if you need them pre-calculated.
 
