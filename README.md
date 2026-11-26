@@ -23,9 +23,9 @@ Each command is a full workflow, not a prompt. The main ones:
 
 *Added in November 2026: `/prototype` and the reworked docs workflow. I already had both, but in my private setup. If you're a Head of Product looking through this: hi, I've added them here for you.*
 
-Plus scripts (RICE prioritization, interview analysis), document generation (xlsx/pdf/docx/pptx), and a strategy-framework library. Full reference: [docs/slash-commands-cheat-sheet.md](docs/slash-commands-cheat-sheet.md).
+Plus a RICE prioritization script, a pptx skill, a PDF generator for KB articles, and a strategy-framework library. Full reference: [docs/slash-commands-cheat-sheet.md](docs/slash-commands-cheat-sheet.md).
 
-`/sprint-documentation-review` has its own eval: a hand-labeled set of 29 stories that measures how many doc-worthy changes the command misses. Write-up: [tools/docs-classification-eval/](tools/docs-classification-eval/README.md).
+`/sprint-documentation-review` has its own eval, which measures how many doc-worthy changes the command misses on 29 stories with human-confirmed labels. Write-up: [tools/docs-classification-eval/](tools/docs-classification-eval/README.md).
 
 ## Why it beats doing this without AI
 
@@ -34,7 +34,7 @@ Not "AI is faster." The specific gains, honestly:
 | Task | Without the toolkit | With it |
 |---|---|---|
 | PRD | Fill a static template, hope you asked the right questions | An interview that adapts to your answers and flags the gaps |
-| Sprint estimate | Gut feel, or a velocity average that hides variance | A probability from thousands of simulations on your real throughput |
+| Sprint estimate | Gut feel, or a velocity average that hides variance | A probability from simulating the days left in the sprint, one historical day at a time, on your real throughput |
 | PRD review | Schedule three stakeholders, wait days | Four role-specific reviews in one run, before you spend anyone's time |
 | Support triage | Read hundreds of tickets, lose the patterns | One pass that ranks the recurring themes with ticket counts |
 | Release notes | Reconstruct what shipped from memory | Pulled straight from the sprint's done tickets |
@@ -51,7 +51,7 @@ Concrete things you walk away with, not features:
 - A sprint commitment backed by a completion probability you can defend in planning, instead of a number you hope holds.
 - A month of support tickets turned into a ranked, evidence-backed list of what to fix next.
 - A competitive landscape and whitespace map you can bring straight into a roadmap review.
-- Customer-facing release notes and KB articles ready the day a feature ships, drawn from the actual tickets.
+- Customer-facing release notes ready the day a feature ships, drawn from the actual tickets.
 - A backlog scored by RICE, prioritized by evidence rather than by whoever argues loudest.
 
 ### From my own use

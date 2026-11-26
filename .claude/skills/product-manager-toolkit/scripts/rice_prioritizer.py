@@ -28,12 +28,13 @@ class RICECalculator:
             'low': 50
         }
         
+        # Person-months, same scale as SKILL.md and the cheat sheet
         self.effort_map = {
-            'xl': 13,
-            'l': 8,
-            'm': 5,
-            's': 3,
-            'xs': 1
+            'xl': 12,
+            'l': 6,
+            'm': 3,
+            's': 1,
+            'xs': 0.5
         }
     
     def calculate_rice(self, reach: int, impact: str, confidence: str, effort: str) -> float:
@@ -48,7 +49,7 @@ class RICECalculator:
         """
         impact_score = self.impact_map.get(impact.lower(), 1.0)
         confidence_score = self.confidence_map.get(confidence.lower(), 50) / 100
-        effort_score = self.effort_map.get(effort.lower(), 5)
+        effort_score = self.effort_map.get(effort.lower(), 3)
         
         if effort_score == 0:
             return 0
@@ -82,7 +83,7 @@ class RICECalculator:
             return {}
         
         total_effort = sum(
-            self.effort_map.get(f.get('effort', 'm').lower(), 5) 
+            self.effort_map.get(f.get('effort', 'm').lower(), 3) 
             for f in features
         )
         
@@ -142,7 +143,7 @@ class RICECalculator:
         }
         
         for feature in features:
-            effort = self.effort_map.get(feature.get('effort', 'm').lower(), 5)
+            effort = self.effort_map.get(feature.get('effort', 'm').lower(), 3)
             
             if current_quarter['capacity_used'] + effort <= team_capacity:
                 current_quarter['features'].append(feature)

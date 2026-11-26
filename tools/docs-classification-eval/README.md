@@ -22,8 +22,9 @@ second. A false negative is invisible.
 
 - A reference set of 29 stories across two sprints, describing a category-standard messaging
   product (fictional, so it's shareable).
-- Hand-labeled ground truth: each story marked needs-docs yes/no against a product-truth
-  definition, held in a separate answer key the classifier never sees.
+- Human-confirmed ground truth: each story's needs-docs label was proposed with AI, then
+  checked and set by me against a product-truth definition, and held in a separate answer
+  key the classifier never sees.
 - A runner that applies the command's real classification rules with a single agent, then
   scores the output, confusion matrix, precision, recall, and a diagnosis of every error.
 
@@ -62,8 +63,8 @@ Full write-ups: [results/v1.md](results/v1.md), [results/v2.md](results/v2.md), 
 ## Design decisions
 
 - **Recall over accuracy**, the two errors have very different costs.
-- **Human-labeled ground truth**, so the yardstick is a person's product judgment, not
-  another model's opinion.
+- **Human-confirmed ground truth**, so the final call on every label is a person's product
+  judgment, not another model's opinion.
 - **Input and answer key in separate files**, so the classifier can't read the answers.
 - **One agent over all stories** instead of one per story, same signal, a fraction of the cost.
 - **The set leans on enhancements to existing features**, the exact case a naive "new

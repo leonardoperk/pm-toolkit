@@ -4,17 +4,19 @@ Probabilistic forecasting tools for sprint completion and epic duration based on
 
 ## Tools Included
 
-1. **Sprint Forecast** - Monte Carlo simulation for sprint completion probability
+1. **Sprint Forecast** - Monte Carlo simulation of the working days left in a sprint
 2. **Epic Forecast** - Epic duration forecast based on historical epic velocity
 
 ## What It Does
 
-Uses historical throughput data to forecast the probability of completing a target sprint. The tool:
-- Samples randomly from past sprint performance
-- Runs 10,000+ simulations
-- Calculates completion probability
-- Generates percentile analysis
-- Creates visual distribution charts
+Forecasts the probability of completing the remaining items of a sprint. For each simulated run, the script draws one historical working day (done items that day) for every working day left and adds them up. Thousands of such combinations give the distribution of what the rest of the sprint could deliver.
+
+**Why per day, not per sprint:** with one number per past sprint and one sprint to forecast, a simulation can only redraw those numbers, so the "probability" is just the share of past sprints that reached the target. More runs don't change that. The script therefore:
+- simulates **per working day** (daily mode, preferred, works mid-sprint), or
+- simulates **per sprint** only across two or more sprints (sprints mode), and
+- with one sprint left and only sprint totals, reports the plain historical share and says it isn't a simulation.
+
+The day-by-day result was checked against an exact calculation: 22.4% simulated vs. 21.9% exact for 15 historical days, 6 days left, 10 items remaining.
 
 ## How to Use
 
@@ -24,84 +26,66 @@ Uses historical throughput data to forecast the probability of completing a targ
 /forecast-sprint
 ```
 
-Claude will:
-1. Ask which sprint to forecast
-2. Fetch historical data from Jira automatically
-3. Run the simulation
-4. Present results with chart and insights
+Claude fetches daily done counts from Jira, the target sprint's remaining items and days left, runs the script, and presents the result with a chart.
 
 ### Direct Script Usage
 
 ```bash
-python3 tools/sprint-forecasting/monte_carlo_forecast.py [THROUGHPUT...] --remaining N [OPTIONS]
+# Daily mode (preferred): done items per working day from past sprints
+python3 tools/sprint-forecasting/monte_carlo_forecast.py   --daily 0 2 1 3 0 1 2 0 1 2 3 1 0 2 1   --remaining 10 --days-left 6 --sprint-name "Sprint 6"   --output projects/sprint-forecasts/sprint-6-forecast.png
+
+# Sprints mode: per-sprint totals, forecast across several sprints
+python3 tools/sprint-forecasting/monte_carlo_forecast.py   --sprint-totals 8 11 9 12 7 --remaining 25 --sprints-left 3
 ```
 
 **Arguments:**
-- `THROUGHPUT...`: Space-separated integers (historical items completed per sprint)
-- `--remaining N`, `-r N`: Items remaining in target sprint (required)
-- `--sprint-name NAME`, `-s NAME`: Sprint name (default: "Sprint")
-- `--simulations N`, `-n N`: Number of runs (default: 10,000)
-- `--output PATH`, `-o PATH`: Path to save chart (optional)
-
-**Example:**
-```bash
-# Forecast Sprint 6 with 8 remaining items
-# Based on throughput: Sprint 2=4, Sprint 3=9, Sprint 4=11, Sprint 5=7
-python3 tools/sprint-forecasting/monte_carlo_forecast.py 4 9 11 7 \
-  --remaining 8 \
-  --sprint-name "Sprint 6" \
-  --output outputs/sprint6-forecast.png
-```
+- `--daily N...` or `--sprint-totals N...`: historical done counts (one of the two, required)
+- `--remaining N`, `-r N`: items still to complete (required)
+- `--days-left N`: working days left (daily mode)
+- `--sprints-left N`: sprints left (sprints mode, default 1)
+- `--sprint-name NAME`, `-s NAME`: label for output and chart
+- `--simulations N`, `-n N`: runs (default 10,000)
+- `--seed N`: fixed random seed for reproducible runs
+- `--output PATH`, `-o PATH`: save the chart
 
 ## Output
 
-The tool provides:
-
-1. **Probability Percentage**: X% chance of completing all items
-2. **Confidence Level**: 🟢 High / 🟡 Moderate-High / 🟠 Moderate / 🔴 Low
-3. **Historical Stats**: Average, std dev, min, max throughput
-4. **Percentile Analysis**: P50, P75, P85, P95 projections
-5. **Distribution Chart**: Visual showing completion probability
-6. **Key Insights**: Actionable recommendations
+1. **Probability** of completing all remaining items
+2. **Confidence level**: 🟢 High / 🟡 Moderate-High / 🟠 Moderate / 🔴 Low
+3. **Items likely done** in the time left: P15 (pessimistic), P50, P85 (optimistic)
+4. **Time needed** for all remaining items: 50% and 85% chance
+5. **Chart**: distribution of items done, target marked
 
 ## Methodology
 
-**Monte Carlo Simulation:**
-1. Collect historical throughput (completed items per sprint)
-2. For each simulation run:
-   - Randomly sample one sprint's throughput
-   - Check if it completes all remaining items
-3. Calculate probability as: (successes / total runs) × 100
+1. Collect historical throughput: done Stories per working day (or per sprint)
+2. Each run: draw one historical day for each working day left, with replacement, and sum
+3. Probability = share of runs where the sum reaches the remaining items
+4. Separately, keep drawing days until the remaining items are reached: that gives the days needed
 
-**Assumptions:**
-- Work complexity is similar across sprints
-- Team capacity remains consistent
-- Historical patterns will continue
+**Assumptions:** comparable work across sprints, stable team capacity, past days are representative.
 
 **Limitations:**
-- Requires at least 2 historical sprints (4+ recommended)
-- Doesn't account for scope changes mid-sprint
-- Uses item count, not story points
+- Needs at least 10 historical working days (about two sprints); more is better
+- Days are drawn independently, so streaks (e.g. a release week) are smoothed out
+- Counts Stories, not story points
+- Scope added mid-sprint has to be added to the remaining items by re-running
 
 ## Confidence Levels
 
-| Probability | Level | Emoji | Meaning |
-|-------------|-------|-------|---------|
-| ≥85% | HIGH | 🟢 | Very likely to complete |
-| 70-84% | MODERATE-HIGH | 🟡 | Good chance |
-| 50-69% | MODERATE | 🟠 | About 50/50 |
-| <50% | LOW | 🔴 | Unlikely to complete |
+| Probability | Level | Meaning |
+|-------------|-------|---------|
+| ≥85% | 🟢 HIGH | Very likely to complete |
+| 70-84% | 🟡 MODERATE-HIGH | Good chance |
+| 50-69% | 🟠 MODERATE | About 50/50 |
+| <50% | 🔴 LOW | Unlikely to complete |
 
 ## File Organization
 
-Forecasts are saved to:
 ```
 projects/sprint-forecasts/
-├── sprint-5-forecast.py      # Script with embedded data
-└── sprint-5-summary.md        # Optional markdown summary
-
-outputs/
-└── sprint-5-forecast.png      # Distribution chart
+├── sprint-6-forecast.png   # chart
+└── sprint-6-summary.md     # optional summary
 ```
 
 ## Dependencies
@@ -110,69 +94,30 @@ outputs/
 pip3 install numpy matplotlib
 ```
 
-Already installed if you set up Phase 1 skills.
-
 ## When to Use
 
-**Good use cases:**
-- Sprint planning: "Can we commit to this scope?"
-- Mid-sprint check-ins: "Are we on track?"
-- Capacity planning: "How much can we take on?"
-- Risk assessment: "What's our completion confidence?"
+**Good use cases:** sprint planning ("can we commit to this?"), mid-sprint check-ins, multi-sprint delivery questions.
 
-**Not ideal for:**
-- First sprint (no historical data)
-- Major team changes (capacity shifts)
-- Wildly different work types (compare apples to apples)
-
-## Tips for Best Results
-
-1. **Use consistent data**: Same team, same project, same issue types
-2. **More history = better**: 4+ sprints recommended
-3. **Run mid-sprint**: Update forecast as sprint progresses
-4. **Segment by type**: Can run separately for Stories vs Bugs if needed
-5. **Check assumptions**: Verify work complexity is comparable
+**Not ideal for:** the first sprints of a new team, major capacity changes, very different work types.
 
 ## Example Output
 
 ```
-✨ PROBABILITY OF COMPLETING ALL SPRINT 5 ITEMS: 75.4%
+Probability of completing all 10 items: 22.4%
+Confidence: LOW (Unlikely to complete all items)
 
-Throughput Percentiles:
-  P50 (50th percentile): 9 items
-  P75 (75th percentile): 11 items
-  P85 (85th percentile): 11 items
-  P95 (95th percentile): 11 items
+Items completed in the working days left:
+  pessimistic (P15): 5   median (P50): 8   optimistic (P85): 10
 
-Confidence level: 🟡 MODERATE-HIGH - Good chance of completion
+Working days needed for all 10 items:
+  50% chance within 8, 85% chance within 11
 ```
-
-## Integration with Jira
-
-The `/forecast-sprint` command automatically:
-- Fetches completed items from historical sprints
-- Retrieves target sprint scope
-- Calculates remaining work
-- No manual data entry required
 
 ## Troubleshooting
 
-**"Need at least 2 historical sprints"**
-- Run at least 2 sprints before forecasting
-- Can't forecast without historical data
-
-**"ModuleNotFoundError: numpy"**
-```bash
-pip3 install numpy matplotlib
-```
-
-**"Sprint must have at least 1 remaining item"**
-- Forecast only works if there's work left to do
-- If sprint is complete, probability is 100%
-
-**Chart not displaying**
-- Check file was saved to outputs/ folder
-- View with: `open outputs/sprint-X-forecast.png`
+- **"Need at least 10 historical working days"**: collect more history, or use sprints mode with a warning
+- **"ModuleNotFoundError: numpy"**: `pip3 install numpy matplotlib`
+- **"Need at least 1 remaining item"**: the sprint is done
 
 ---
 

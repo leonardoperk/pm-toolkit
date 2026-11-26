@@ -1,119 +1,73 @@
 ---
-description: "Monte Carlo sprint completion forecast using historical throughput"
+description: "Monte Carlo sprint completion forecast from historical daily throughput"
 ---
 
 # Sprint Completion Forecast Command
 
-You are executing the `/forecast-sprint` command to perform a Monte Carlo simulation that forecasts the probability of completing a target sprint based on historical throughput data.
+You are executing the `/forecast-sprint` command. It forecasts the probability of completing the remaining items of a sprint by simulating the working days left, day by day, from the team's historical throughput.
+
+**Why day by day:** with one number per past sprint and one sprint to forecast, a simulation can only redraw those numbers; the "probability" is then just the share of past sprints that reached the target. Combining one random historical day per remaining working day gives a real distribution, and it works mid-sprint.
 
 ## Workflow
 
 ### 1. Gather Information
 
-Use AskUserQuestion to collect:
-- **Target sprint number** (the sprint to forecast)
-- **Number of historical sprints** to analyze (default: 4, min: 2, max: 10)
-- **Simulation runs** (Quick: 1,000 / Standard: 10,000 / Thorough: 50,000)
+Ask only for the sprint to forecast (default: the active sprint). Use the last 4 completed sprints as history unless the user says otherwise (minimum 2).
 
-**Example questions:**
-```
-Which sprint do you want to forecast? (e.g., "Sprint 6")
-How many previous sprints should I analyze for historical throughput? (default: 4)
-How thorough should the simulation be? (Standard: 10,000 runs recommended)
-```
+### 2. Fetch Historical Daily Throughput
 
-### 2. Fetch Historical Data from Jira
-
-For each historical sprint (e.g., if forecasting Sprint 6, analyze Sprints 2-5):
+For each historical sprint, fetch the stories that reached Done, with their resolution date:
 
 ```jql
 project = [ENG_PROJECT] AND type = Story AND sprint = "Sprint X" AND status = Done
 ```
 
-Count the completed stories for each sprint to build the throughput distribution.
+Count done stories per **working day** of that sprint (days with zero count as 0, weekends and holidays don't count). The result is one list of daily done counts across all historical sprints.
 
-**Important:** Only count Stories that reached "Done" status. Do NOT include Bugs.
+**Count only Stories that reached Done.** No bugs, no subtasks.
 
-### 3. Fetch Target Sprint Scope
+If resolution dates aren't available, fall back to per-sprint totals (Step 4, sprints mode) and say that the forecast is weaker.
 
-Query the target sprint to get total scope:
+### 3. Fetch the Target Sprint
 
 ```jql
 project = [ENG_PROJECT] AND type = Story AND sprint = "Sprint X"
 ```
 
-Separate into:
-- Stories already Done
-- Stories still To Do / In Progress / In Review
+From it: total, done, **remaining** stories, and the **working days left** until the sprint ends (at sprint start: the full sprint length).
 
-Calculate remaining stories to complete.
+### 4. Run the Forecast
 
-### 4. Run Monte Carlo Simulation
+Use `tools/sprint-forecasting/monte_carlo_forecast.py`:
 
-Use the Python script at `tools/sprint-forecasting/monte_carlo_forecast.py`:
+```bash
+# Preferred: daily mode
+python3 tools/sprint-forecasting/monte_carlo_forecast.py --daily [daily counts...] \
+  --remaining [N] --days-left [D] --sprint-name "Sprint X" \
+  --output projects/sprint-forecasts/sprint-x-forecast.png
 
-**Pass parameters:**
-- Historical throughput array (e.g., [4, 9, 11, 7])
-- Target sprint remaining items (e.g., 6)
-- Number of simulation runs (e.g., 10,000)
+# Fallback, only per-sprint totals available
+python3 tools/sprint-forecasting/monte_carlo_forecast.py --sprint-totals [totals...] \
+  --remaining [N] --sprints-left [S] --sprint-name "Sprint X"
+```
 
-**The script will:**
-- Randomly sample from historical throughput distribution
-- Count how many simulations complete all remaining items
-- Calculate completion probability
-- Generate percentile analysis
-- Create visualization chart
+In sprints mode with one sprint left, the script doesn't simulate: it reports the plain share of past sprints that reached the target, flagged as a rough signal. Pass that on as it is; don't call it a simulation.
+
+The script returns: completion probability, confidence level, the range of items likely done in the days left (P15 / P50 / P85), and how many days the remaining items would take (50% / 85%).
 
 ### 5. Present Results
 
-Show the user:
-
-1. **Bottom Line**: X% probability of completing Sprint Y
-
-2. **Data Summary**:
-   - Historical throughput table (per sprint)
-   - Average, min, max, std deviation
-   - Target sprint scope (total, done, remaining)
-
-3. **Simulation Results**:
-   - Probability percentage
-   - Confidence level (High/Moderate/Low)
-   - Percentile breakdown (P50, P75, P85, P95)
-   - Distribution chart
-
-4. **Key Insights**:
-   - What the team needs to complete
-   - How historical average compares to target
-   - Risk factors (variability, underperformance scenarios)
-
-5. **Recommendations**:
-   - Prioritization suggestions
-   - Risk mitigation strategies
-   - When to escalate or descope
+1. **Bottom line:** X% probability of completing the remaining items of Sprint Y
+2. **Data:** history used (sprints, working days, mean per day), target sprint scope (total, done, remaining, days left)
+3. **Forecast:** probability, confidence level, P15 / P50 / P85 items, days needed at 50% and 85%, chart
+4. **Insights:** gap between remaining items and the likely range; what drives the risk (variability, many zero days)
+5. **Recommendations:** what to descope or escalate, and when to re-run
 
 ### 6. Save Artifacts
 
-Save the following to `projects/sprint-forecasts/`:
-- Python script with embedded data: `sprint-X-forecast.py`
-- Chart image: `outputs/sprint-X-forecast.png`
-- Summary report (optional): `projects/sprint-forecasts/sprint-X-summary.md`
-
-## Output Format
-
-Use clear, scannable markdown with:
-- 🎯 Bottom line probability upfront
-- 📊 Tables for data
-- 🟢🟡🔴 Color-coded confidence levels
-- 💡 Actionable insights
-- Visual chart included
-
-## Key Principles
-
-1. **Data-driven**: Use actual Jira data, not estimates
-2. **Transparent**: Show historical distribution and variability
-3. **Actionable**: Provide recommendations based on probability
-4. **Visual**: Always include the distribution chart
-5. **Honest**: Acknowledge risks and limitations
+Save to `projects/sprint-forecasts/`:
+- Chart: `sprint-x-forecast.png`
+- Summary (optional): `sprint-x-summary.md`
 
 ## Confidence Levels
 
@@ -124,25 +78,13 @@ Use clear, scannable markdown with:
 
 ## Error Handling
 
-- If historical data is insufficient (< 2 sprints), warn user
-- If target sprint has no scope yet, explain we need committed items
-- If Jira connection fails, provide clear error message
-- If Python dependencies missing, install numpy and matplotlib
-
-## Example Usage
-
-```
-User: /forecast-sprint
-Claude: [Asks questions via AskUserQuestion]
-Claude: [Fetches Jira data from sprints 2-5]
-Claude: [Runs simulation]
-Claude: [Presents 75% probability with chart and insights]
-```
+- Fewer than 10 historical working days (about two sprints): say so and stop, or use sprints mode with a clear warning
+- Target sprint has no scope yet: explain that committed items are needed
+- Jira connection fails: clear error message
+- Python dependencies missing: `pip3 install numpy matplotlib`
 
 ## Notes
 
-- This uses throughput (count of Stories only, no Bugs), not story points
-- Simulation assumes similar work complexity across sprints
-- More historical data = more accurate forecast
-- Chart is saved to outputs/ folder
-- Can be run mid-sprint to check progress
+- Throughput counts Stories only, not story points; it assumes comparable work across sprints
+- Re-run mid-sprint: the days left shrink, the forecast sharpens
+- `--seed` makes a run reproducible, e.g. to compare before and after a scope change

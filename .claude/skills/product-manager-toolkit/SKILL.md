@@ -1,11 +1,11 @@
 ---
 name: product-manager-toolkit
-description: Two PM scripts, RICE prioritization and customer-interview analysis, with how to run them. Use for scoring and ranking features, and for extracting pain points, themes, and sentiment from interview transcripts.
+description: The RICE prioritization script and how to run it. Use for scoring and ranking features and sizing a quarterly roadmap to team capacity.
 ---
 
 # Product Manager Toolkit
 
-Two working scripts for the number- and text-crunching parts of prioritization and discovery. For PRDs, use the Hybrid template (see below), this skill does not carry its own.
+A working script for the number-crunching part of prioritization. For PRDs, use the Hybrid template (see below), this skill does not carry its own.
 
 ## RICE Prioritizer, `scripts/rice_prioritizer.py`
 
@@ -35,19 +35,6 @@ Effort:     person-months, xs=0.5 · s=1 · m=3 · l=6 · xl=12
 ```
 
 Output: ranked features, portfolio balance, and a quarterly roadmap sized to your capacity.
-
-## Customer Interview Analyzer, `scripts/customer_interview_analyzer.py`
-
-Extracts structured insight from an interview transcript.
-
-```bash
-python scripts/customer_interview_analyzer.py transcript.txt
-
-# JSON output for aggregating across interviews
-python scripts/customer_interview_analyzer.py transcript.txt json
-```
-
-Extracts: pain points with severity, feature requests, jobs-to-be-done, sentiment, recurring themes, competitor mentions, and quotable lines. Run across several interviews to surface patterns.
 
 ## PRDs
 

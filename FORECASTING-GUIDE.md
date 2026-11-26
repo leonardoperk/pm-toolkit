@@ -48,14 +48,14 @@ Both tools use historical Jira data and probabilistic modeling to provide eviden
    ```
 
 2. **Provide information** (Claude will ask):
-   - Which sprint to forecast (e.g., "Sprint 6")
-   - Number of historical sprints to analyze (default: 4, recommended: 4-6)
-   - Simulation thoroughness (default: 10,000 runs, recommended)
+   - Which sprint to forecast (default: the active sprint)
+   - History: the last 4 completed sprints unless you say otherwise
+   - The forecast simulates the working days left, one historical day per remaining day
 
 3. **Review results:**
    - Completion probability (e.g., 75%)
    - Confidence level (🟢 High / 🟡 Moderate / 🔴 Low)
-   - Percentile analysis
+   - Items likely done in the days left (P15 / P50 / P85) and days needed
    - Distribution chart
    - Risk factors
 
@@ -69,7 +69,7 @@ Both tools use historical Jira data and probabilistic modeling to provide eviden
 
 - **Timing:** Run at sprint start and mid-sprint
 - **History:** Use 4-6 recent sprints for best accuracy
-- **Consistency:** Use same project and issue types (Stories + Bugs)
+- **Consistency:** Use same project and issue types (Stories, as the command counts)
 - **Updates:** Re-run if scope changes significantly
 - **Communication:** Share probability with team and stakeholders
 
@@ -167,8 +167,8 @@ Both tools automatically fetch data from Jira:
 Each forecast creates standardized artifacts:
 
 **Sprint Forecast:**
-- `tools/sprint-forecasting/outputs/sprint-X-forecast.png` - Distribution chart
-- `projects/sprint-forecasts/sprint-X-summary.md` - Detailed report (optional)
+- `projects/sprint-forecasts/sprint-x-forecast.png` - Distribution chart
+- `projects/sprint-forecasts/sprint-x-summary.md` - Detailed report (optional)
 
 **Epic Forecast:**
 - `tools/sprint-forecasting/outputs/<epic-name>-forecast.png` - Comparison chart

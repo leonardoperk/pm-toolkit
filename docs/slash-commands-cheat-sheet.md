@@ -218,20 +218,17 @@ Read PRD (jira-standards.md for conventions)
 
 ### `/forecast-sprint`
 
-**Purpose:** Monte Carlo sprint completion forecast using historical throughput
+**Purpose:** Probability of completing the rest of a sprint, simulated day by day from historical throughput
 
 **Workflow:**
 ```
-Load historical data → Calculate velocity statistics
+Fetch done Stories per working day from the last 4 sprints
                                   ↓
-                    Run Monte Carlo simulation
-                    (10,000 iterations)
+Fetch remaining items + working days left in the target sprint
                                   ↓
-                    Generate probability distribution
+Simulate the days left: one random historical day per remaining day, summed
                                   ↓
-                Confidence levels: 50%, 70%, 85%, 95%
-                                  ↓
-                    Create visual chart
+Probability, likely range (P15/P50/P85), days needed (50%/85%), chart
 ```
 
 **When to use:** Sprint planning, answering "When will this be done?"
@@ -547,17 +544,7 @@ CSV columns: `name,reach,impact,confidence,effort`
 
 Output: ranked features with scores, quick-wins vs big-bets, suggested quarterly roadmap by capacity.
 
-### Customer Interview Analyzer
-
-Extract pain points, feature requests, themes, sentiment, and quotable lines from a transcript.
-
-```bash
-python3 .claude/skills/product-manager-toolkit/scripts/customer_interview_analyzer.py transcript.txt
-```
-
-Output: sentiment score, pain points (HIGH/MED/LOW), feature requests, recurring themes, quotes for PRDs, metrics & competitor mentions. Run across several interviews to surface patterns.
-
-> Or just ask Claude to run either script for you, no need to touch the command line.
+> Or just ask Claude to run the script for you, no need to touch the command line.
 
 ---
 
