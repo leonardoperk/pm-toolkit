@@ -22,6 +22,8 @@ Each command is a full workflow, not a prompt. The main ones:
 
 Plus scripts (RICE prioritization, interview analysis), document generation (xlsx/pdf/docx/pptx), and a strategy-framework library. Full reference: [docs/slash-commands-cheat-sheet.md](docs/slash-commands-cheat-sheet.md).
 
+`/sprint-documentation-review` has its own eval: a hand-labeled set of 29 stories that measures how many doc-worthy changes the command misses. Write-up: [tools/docs-classification-eval/](tools/docs-classification-eval/README.md).
+
 ## Why it beats doing this without AI
 
 Not "AI is faster." The specific gains, honestly:
@@ -70,7 +72,7 @@ pm-toolkit/
 ├── .claude/            # commands, agents, skills, knowledge, context
 ├── config/             # company/business context
 ├── templates/          # PRD, frameworks, project templates
-├── tools/              # forecasting, kb-generator scripts
+├── tools/              # forecasting, kb-generator scripts, docs-classification eval
 ├── docs/               # cheat sheet + guides
 ├── projects/           # your work folders
 └── PRODUCT_CONTEXT.md  # always-on product context

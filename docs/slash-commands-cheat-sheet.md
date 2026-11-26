@@ -19,6 +19,14 @@ Quick reference guide for all available slash commands in this project.
 
 ## Development & Project Setup
 
+### `/setup`
+
+**Purpose:** Guided onboarding, fills in company context (product, tech stack, tracker keys, personas)
+
+**When to use:** First run in a new company, before any other command. About 10 to 15 minutes. Checklist: [SETUP.md](../SETUP.md)
+
+---
+
 ### `/build`
 
 **Purpose:** Take a project from spec to working app, scaffold if new, plan, build, and iterate
@@ -260,7 +268,9 @@ User provides: what to update → Read ClickUp + local files
 
 ---
 
-### `/generate-kb-article`
+### `/generate-kb-article` (parked)
+
+**Status:** Parked in `.claude/commands/parking-lot/`, not an active command.
 
 **Purpose:** Generate customer-facing KB article from PRD or Jira story
 
@@ -435,6 +445,7 @@ Agent 3: Pain Points     Agent 4: Product Gaps
 
 | Command                        | Category      | Time      | Approval Required  |
 | ------------------------------ | ------------- | --------- | ------------------ |
+| `/setup`                       | Setup         | 10-15 min | No                 |
 | `/build`                       | Development   | Varies    | Yes (plan approval) |
 | `/deploy`                      | Development   | 5 min     | No                 |
 | `/requirements`                | Planning      | 15-30 min | No                 |
@@ -444,7 +455,7 @@ Agent 3: Pain Points     Agent 4: Product Gaps
 | `/forecast-sprint`             | Sprint        | 5 min     | No                 |
 | `/forecast-epic`               | Sprint        | 5 min     | No                 |
 | `/update-docs`                 | Documentation | 10-20 min | **Yes**            |
-| `/generate-kb-article`         | Documentation | 15 min    | No                 |
+| `/generate-kb-article` (parked) | Documentation | 15 min   | No                 |
 | `/generate-release-notes`      | Documentation | 10 min    | No                 |
 | `/sprint-documentation-review` | Documentation | 10-15 min | Yes                |
 | `/cs-monthly-review`           | Analysis      | 10-15 min | No                 |
