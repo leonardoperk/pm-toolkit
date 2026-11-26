@@ -136,7 +136,7 @@ Ask:
 - `config/company-context.md`, "Documentation Approach" section
 - `.claude/knowledge/team-conventions.md`, "Documentation Structure" section
 - `.claude/commands/update-docs.md`, fill in documentation tool IDs
-- `.claude/commands/sprint-documentation-review.md`, fill in doc section structure
+- `.claude/commands/sprint-documentation-review.md`, fill in docs tool, doc IDs, and the fallback location for the docs chatbot's gap log
 
 ---
 

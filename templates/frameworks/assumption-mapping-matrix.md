@@ -1,51 +1,52 @@
-# Assumption Mapping Matrix, Wichtigkeit × Beleglage
+# Assumption Mapping Matrix, Importance × Evidence
 
-Framework, um zu entscheiden, welche Annahmen zuerst Testaufwand verdienen und welche man vorerst
-unvalidiert stehen lassen kann. Aus Lean-Startup-Praxis (Ash Maurya, David Bland, "Testing Business
-Ideas"), hier für PM-Toolkit-Gebrauch angelegt.
+A framework for deciding which assumptions deserve testing effort first and which can stay
+unvalidated for now. From lean startup practice (Ash Maurya, David Bland, "Testing Business
+Ideas"), set up here for use in the PM toolkit.
 
-**Ohne dieses Werkzeug:** entweder man behandelt jede Annahme als gleich unsicher und validiert alles
-umfänglich (Analyse-Paralyse), oder man vertraut allem gleich stark (blindes Bauen auf ungetesteten
-Wetten). Beides bricht. Das Werkzeug entscheidet, wo Vertrauen gerechtfertigt ist und wo nicht.
+**Without this tool:** either you treat every assumption as equally uncertain and validate
+everything at length (analysis paralysis), or you trust everything equally (building blindly on
+untested bets). Both break. The tool decides where trust is justified and where it isn't.
 
 ---
 
-## Die zwei Achsen
+## The two axes
 
-- **Wichtigkeit:** Wie viel bricht, wenn diese Annahme falsch ist?
-- **Beleglage:** Wie gut ist die Annahme bereits abgesichert (Daten, Logik, frühere Erfahrung)?
+- **Importance:** How much breaks if this assumption is wrong?
+- **Evidence:** How well is the assumption already backed up (data, logic, past experience)?
 
-## Die vier Felder
+## The four quadrants
 
-| | Niedrige Beleglage | Hohe Beleglage |
+| | Low evidence | High evidence |
 |---|---|---|
-| **Hohe Wichtigkeit** | **Leap of Faith, zuerst testen.** Die riskanteste, teuerste Fehlerquelle. Billigsten/schnellsten Test dafür bauen, bevor man weiterbaut. | **Fundament, darauf weiterbauen.** Ausreichend abgesichert, um mit Vertrauen darauf zu bauen, ohne es ständig neu zu validieren. |
-| **Niedrige Wichtigkeit** | **Beobachten, nicht jetzt testen.** Testaufwand lohnt sich aktuell nicht, im Blick behalten, falls sich die Wichtigkeit später ändert. | **Ignorieren.** Weder Risiko noch Testbedarf, keine Aufmerksamkeit wert. |
+| **High importance** | **Leap of faith, test first.** The riskiest, most expensive source of failure. Build the cheapest, fastest test for it before building further. | **Foundation, build on it.** Backed up well enough to build on with confidence, without re-validating it all the time. |
+| **Low importance** | **Watch, don't test now.** Testing effort isn't worth it right now; keep an eye on it in case its importance changes later. | **Ignore.** Neither risk nor a need to test; not worth attention. |
 
-## Test, ob eine Annahme First-Principles-fähig ist oder Leap-of-Faith-Territory bleibt
+## Test: can the assumption be reasoned from first principles, or is it leap-of-faith territory?
 
-Bleibt die Annahme sinnvoll, wenn man die anderen beteiligten Elemente wegdenkt?
-- **Ja** → strukturell/ontologisch, oft über Logik ableitbar, First-Principles-Reasoning greift (Beispiel:
-  "der Nutzer ist fundamentaler als der einzelne Vorgang oder Kanal", bleibt wahr unabhängig von Prozess/Kanal).
-- **Hängt von menschlichem Verhalten ab** (zahlt wer, nutzt wer, bevorzugt wer) → Leap-of-Faith-Territory,
-  egal wie klar die Logik scheint. Nur durch Beobachtung echter Menschen zu klären, nicht durch Ableitung.
+Does the assumption still hold if you think away the other elements involved?
+- **Yes** → structural, often derivable by logic; first-principles reasoning works (example:
+  "the user is more fundamental than any single interaction or channel" holds regardless of
+  process or channel).
+- **It depends on human behavior** (who pays, who uses it, who prefers what) → leap-of-faith
+  territory, however clear the logic seems. Only observing real people settles it, not reasoning.
 
 ---
 
-## Beispiel-Anwendung (illustrativ, keine aktive Analyse)
+## Example (illustrative, not a live analysis)
 
-| Annahme | Wichtigkeit | Beleglage | Feld | Typ |
+| Assumption | Importance | Evidence | Quadrant | Type |
 |---|---|---|---|---|
-| Der Nutzer ist die fundamentale Einheit, nicht der einzelne Vorgang/Kanal | Hoch | Hoch (logisch abgeleitet, testet sich selbst über "bleibt ohne die anderen sinnvoll") | Fundament | First Principles |
-| Nutzer schließen ein Self-Service-Onboarding allein ab, ohne Setup durch den Support | Hoch | Niedrig (nie getestet) | Leap of Faith | Verhaltens-Annahme |
-| Ein neuer Content-Kanal zieht die richtige Zielgruppe an | Hoch | Mittel (frühe Signale, noch offen) | Leap of Faith → wandert je nach Ergebnis Richtung Fundament | Verhaltens-Annahme |
+| The user is the fundamental unit, not the single interaction or channel | High | High (derived by logic, passes the "still holds without the others" test) | Foundation | First principles |
+| Users complete a self-service onboarding on their own, without setup by support | High | Low (never tested) | Leap of faith | Behavioral assumption |
+| A new content channel attracts the right audience | High | Medium (early signals, still open) | Leap of faith → moves toward foundation depending on results | Behavioral assumption |
 
 ---
 
-## Wie benutzen, wenn's konkret wird
+## How to use it when it gets concrete
 
-1. Alle relevanten Annahmen für die anstehende Entscheidung auflisten.
-2. Jede auf Wichtigkeit und Beleglage einschätzen (grob reicht, keine Scheingenauigkeit).
-3. Ins Raster einsortieren.
-4. Testaufwand nur ins obere linke Feld stecken (Leap of Faith). Alles andere: bauen, beobachten, oder
-   ignorieren, je nach Feld.
+1. List all assumptions relevant to the decision at hand.
+2. Rate each on importance and evidence (rough is fine, no false precision).
+3. Place them in the grid.
+4. Put testing effort only into the top-left quadrant (leap of faith). Everything else: build,
+   watch, or ignore, depending on the quadrant.

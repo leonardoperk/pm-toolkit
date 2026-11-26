@@ -1,10 +1,11 @@
 # Labeling Guide, the ground truth
 
 This is the **human-owned definition** of what a shipped story needs. The eval measures
-whether the `/sprint-documentation-review` classifier reproduces *these* labels. Kept
-deliberately **independent** of the command's own rule list, otherwise the eval would
-just check that the command agrees with itself (circular). Here we define what's *true*;
-the command has to rediscover it.
+whether the `/sprint-documentation-review` classifier reproduces *these* labels. The
+labels are set per story by a human and never derived from a classifier run. Since v3 the
+command's rule list uses this definition on purpose, so the eval measures whether the
+classifier can *apply* it to bare ticket text. That stays a real test: the per-story
+labels are human judgment, and the stories never state their own user impact.
 
 ## The one question that decides `needs_docs`
 

@@ -50,6 +50,31 @@ Scaffold (new projects only, Next.js default)
 
 ---
 
+### `/prototype`
+
+**Purpose:** Work a feature-request ticket (from any board) out in conversation, then build an interactive, clickable prototype of the core functionality
+
+**Workflow:**
+```
+Fetch the ticket
+        ↓
+Open the funnel (Opportunity Solution Tree): request → opportunity → 3+ different directions
+        ↓
+Rough clickable draft per direction → discuss, revise, drop
+        ↓
+Assumption mapping → commit to one direction (or A/B test two) → prototype brief, PM confirms
+        ↓
+Connect the design system: Figma MCP > component library > config/design-system.md
+        ↓
+Build a playable prototype of the core flow (fake data, no backend), verify every step
+        ↓
+Hand over → PM takes it to CS, who validate with the customer (manual)
+```
+
+**When to use:** A feature request needs exploring and customer feedback before engineering time is spent
+
+---
+
 ### `/deploy`
 
 **Purpose:** Deploy project to GitHub and Vercel
@@ -142,10 +167,11 @@ User describes feature naturally
 **Workflow:**
 1. Read PRD document
 2. Ask 3 focused clarifying questions
-3. Launch 3 sub-agents in parallel via `subagent_type`:
+3. Launch 4 sub-agents in parallel via `subagent_type`:
    - `engineer`, technical feasibility & complexity
    - `executive`, business case & ROI
    - `user-researcher`, user needs & usability
+   - `product-analyst`, metrics & measurability
 4. Consolidate feedback
 5. Provide structured recommendations
 
@@ -305,45 +331,35 @@ User provides: what to update → Read ClickUp + local files
 
 ### `/sprint-documentation-review`
 
-**Purpose:** Analyze completed sprint and propose ClickUp product documentation updates
+**Purpose:** Propose product documentation updates from two triggers, delivered as one review ticket on the PM's board
 
-**Workflow (with parallel agents):**
+**Modes:**
+- `/sprint-documentation-review`: the last completed sprint, always (no question asked)
+- `/sprint-documentation-review gaps`: the gap tickets your docs chatbot created in the tracker, questions it couldn't answer well
+
+**Workflow:**
 ```
-Fetch completed sprint stories
+Last completed sprint's items     |   Docs chatbot gap tickets
                 ↓
-    Launch 2 parallel discovery agents:
-
-Agent 1: Ticket Analysis       Agent 2: Doc Structure Analysis
-        ↓                                  ↓
-  Identify doc needs               Read ClickUp docs
-  Assess customer impact           Map all sections
-  Categorize by update type        Find insertion points
-
+    Classify: could a user observe this change?   |   Diagnose: missing / outdated / unclear / not a docs issue
                 ↓
-        Synthesize and map stories to sections
+    Map to the doc structure, draft the actual text
                 ↓
-        Draft proposed content updates
+    Save report + create review ticket on the PM's board
                 ↓
-        Create [PRODUCT_PROJECT] story with proposals
+        🛑 PM approves by number ("Apply 1, 3 and 5")
                 ↓
-        🛑 Wait for user approval
-                ↓
-        Update ClickUp documentation
+    Update the docs, comment on the ticket, refresh the docs chatbot
 ```
 
-**Key features:**
-- ✅ Parallel discovery (2 agents)
-- ✅ Drafts actual content to add/update
-- ✅ Maps to existing doc structure
-- ✅ 2x faster analysis
-- ✅ More comprehensive review
+**When to use:** After every sprint, and whenever the docs chatbot has logged new gaps
 
-**When to use:** End of sprint, ensuring docs stay current
+**Regression test:** `tools/docs-classification-eval/` (re-run after changing the classification rules)
 
 **Safety features:**
-- Requires explicit approval before updating
-- Shows exact proposed changes
-- Updates only approved sections
+- Nothing changes in the docs without explicit approval
+- Shows the exact proposed text per proposal
+- Updates only approved proposals
 
 ---
 
@@ -353,33 +369,22 @@ Agent 1: Ticket Analysis       Agent 2: Doc Structure Analysis
 
 **Purpose:** Monthly CS ticket analysis - patterns, bugs, feature requests, pain points
 
-**Workflow (with parallel agents):**
+**Workflow:**
 ```
 Fetch CS tickets from last 30 days
                 ↓
-    Launch 4 parallel analysis agents:
-
-Agent 1: Bug Patterns    Agent 2: Feature Requests
-        ↓                        ↓
-  Recurring bugs          Request clustering
-  Technical issues        Customer segments
-
-Agent 3: Pain Points     Agent 4: Product Gaps
-        ↓                        ↓
-  User confusion          Missing features
-  Workflow struggles      Integration needs
-
+    One coherent pass over all tickets, four dimensions:
+    bug patterns · feature requests · pain points · product gaps
                 ↓
-        Synthesize results
+    Cross-cutting synthesis (e.g. a bug that drives a feature request)
                 ↓
-        Create [PRODUCT_PROJECT] story with findings
+    Save report: reports/cs-reviews/[YYYY-MM]-cs-monthly-review.md
 ```
 
 **Key features:**
-- ✅ Parallel analysis (4 agents simultaneously)
-- ✅ Automatically creates [PRODUCT_PROJECT] story
-- ✅ 3-4x faster than manual analysis
-- ✅ Comprehensive pattern detection
+- ✅ One pass keeps cross-cutting themes visible
+- ✅ Ranked by frequency and customer impact
+- ✅ Report saved as markdown
 
 **When to use:** Monthly CS review, identifying product improvements
 
@@ -447,6 +452,7 @@ Agent 3: Pain Points     Agent 4: Product Gaps
 | ------------------------------ | ------------- | --------- | ------------------ |
 | `/setup`                       | Setup         | 10-15 min | No                 |
 | `/build`                       | Development   | Varies    | Yes (plan approval) |
+| `/prototype`                   | Development   | 30-60 min | Yes (brief)        |
 | `/deploy`                      | Development   | 5 min     | No                 |
 | `/requirements`                | Planning      | 15-30 min | No                 |
 | `/create-prd`                  | Planning      | 20-40 min | Yes (before Epic)  |
@@ -475,8 +481,6 @@ Agent 3: Pain Points     Agent 4: Product Gaps
 - `/review-prd` - Multiple review agents in parallel
 - `/competitive-research` - Parallel competitor research agents
 - `/build` - Enters plan mode before implementation
-- `/cs-monthly-review` - 4 parallel analysis agents (bug patterns, feature requests, pain points, product gaps)
-- `/sprint-documentation-review` - 2 parallel discovery agents (ticket analysis, doc structure)
 
 **Commands for Weekly/Monthly Routines:**
 - **Weekly:** `/generate-release-notes`, `/sprint-documentation-review`

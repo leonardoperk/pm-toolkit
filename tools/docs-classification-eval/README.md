@@ -29,10 +29,10 @@ second. A false negative is invisible.
 
 ## Results
 
-| | v1 | v2 |
-|---|----|----|
-| Recall | 100% | 100% |
-| Precision | 100% | 94% |
+| | v1 | v2 | v3 |
+|---|----|----|----|
+| Recall | 100% | 100% | 100% |
+| Precision | 100% | 94% | 94% |
 
 The story is in the two runs, not the final number.
 
@@ -47,12 +47,17 @@ ticket, it wasn't just matching tells. The harder test also exposed the real wea
 false positive on a reliability change (webhook retry), which is the cheap kind of error. The
 frontier is precision now.
 
+v3 changed the classifier instead of the test: the command's rules were aligned with the
+labeling guide, mainly so that a bug fix which changes behavior users rely on gets flagged.
+Recall and precision held. The honest limit: the set has no behavior-changing bug fix yet, so
+that rule change is in place but not tested.
+
 One limit worth stating: this is a small set. 100% recall means zero misses on 16
 doc-worthy stories, not a perfect classifier. By the rule of three, zero misses on 16 is
 still consistent with a true recall near 80%. That's why the two-run story matters more than
 the number.
 
-Full write-ups: [results/v1.md](results/v1.md), [results/v2.md](results/v2.md).
+Full write-ups: [results/v1.md](results/v1.md), [results/v2.md](results/v2.md), [results/v3.md](results/v3.md).
 
 ## Design decisions
 
@@ -69,7 +74,7 @@ Full write-ups: [results/v1.md](results/v1.md), [results/v2.md](results/v2.md).
 - **Stage 2, output quality.** This eval covers routing: which stories need docs. The
   command also drafts the doc text, and judging that is a separate, softer eval with no single
   right answer. Sketched, not built.
-- **v3, scenario ambiguity.** v2 hardened the phrasing; the scenarios are still one clean
+- **Scenario ambiguity.** v2 hardened the phrasing; the scenarios are still one clean
   change per ticket. Real sprints bring compound and vague tickets, and that's where recall
   would finally bend.
 

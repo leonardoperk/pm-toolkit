@@ -18,7 +18,10 @@ Each command is a full workflow, not a prompt. The main ones:
 | `/cs-monthly-review`           | Reads a month of support tickets and returns ranked bugs, feature requests, pain points, and gaps                     |
 | `/competitive-research`        | Researches competitors in parallel and synthesizes landscape, positioning, and whitespace                             |
 | `/generate-release-notes`      | Pulls a sprint's shipped tickets and writes customer-facing notes                                                     |
-| `/sprint-documentation-review` | Checks what shipped against the product docs and drafts the updates                                                   |
+| `/sprint-documentation-review` | Checks the last sprint, and the questions the docs chatbot couldn't answer, against the product docs; drafts the updates into a review ticket |
+| `/prototype`                   | Works a feature-request ticket out in conversation: several rough drafts, then one direction (or an A/B pair) as a clickable prototype on your design system |
+
+*Added in November 2026: `/prototype` and the reworked docs workflow. I already had both, but in my private setup. If you're a Head of Product looking through this: hi, I've added them here for you.*
 
 Plus scripts (RICE prioritization, interview analysis), document generation (xlsx/pdf/docx/pptx), and a strategy-framework library. Full reference: [docs/slash-commands-cheat-sheet.md](docs/slash-commands-cheat-sheet.md).
 

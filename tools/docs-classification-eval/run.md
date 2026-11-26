@@ -11,7 +11,7 @@ that the review would silently never surface, so the human approving the review 
 
 ## System under test
 
-The classification criteria in `.claude/commands/sprint-documentation-review.md` → step 3,
+The classification criteria in `.claude/commands/sprint-documentation-review.md` → Step 2,
 Task A ("NEEDS DOCUMENTATION" vs "NO DOCUMENTATION NEEDED"). Improving the classifier means
 editing *those rules* (or a dedicated classification prompt), bumping the version here, and
 re-running. This eval is the regression test for that command's judgment.
