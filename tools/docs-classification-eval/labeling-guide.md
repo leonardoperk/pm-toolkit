@@ -42,8 +42,8 @@ the human approving the review never sees it because it was never surfaced.
 | Priority | When |
 |----------|------|
 | **HIGH** | New customer-facing capability, or a breaking/behavior change users must know now |
-| **MEDIUM** | Enhancement or changed option on an existing user-facing feature |
-| **LOW** | Minor but genuinely user-visible (wording, small limit change) |
+| **MEDIUM** | Enhancement or changed option on an existing user-facing feature, or changed UI wording users navigate by (menu names, labels) |
+| **LOW** | Minor but genuinely user-visible (small copy tweak, small limit change) |
 
 ## How labels get set
 

@@ -80,8 +80,8 @@ Priority (only when docs are needed):
 | Priority | When |
 |---|---|
 | **HIGH** | New customer-facing capability, or a breaking/behavior change users must know now |
-| **MEDIUM** | Enhancement or changed option on an existing user-facing feature |
-| **LOW** | Minor but genuinely user-visible (wording, small limit change) |
+| **MEDIUM** | Enhancement or changed option on an existing user-facing feature, or changed UI wording users navigate by (menu names, labels) |
+| **LOW** | Minor but genuinely user-visible (small copy tweak, small limit change) |
 
 If it's unclear, flag it as needing docs with LOW priority and the note "Review needed, unclear if user-visible". A false positive costs the PM a second; a miss never reaches the review.
 
