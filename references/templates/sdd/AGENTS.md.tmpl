@@ -1,0 +1,61 @@
+# Working on {{PRODUCT_NAME}}
+
+Instructions for AI coding agents and human contributors working in this repository.
+
+## What This Is
+
+{{WHAT_IT_IS_AND_WHO_USES_IT}}
+
+- **Stack & platform:** {{STACK_AND_PLATFORM}}
+- **Language rule:** {{LANGUAGE_RULE}}
+
+## Repo Profile (Read by PM & SDD Skills)
+
+- **Stack type:** {{STACK_TYPE}} <!-- web | api | cli | library | fullstack -->
+- **Install command:** `{{INSTALL_COMMAND}}`
+- **Build command:** `{{BUILD_COMMAND}}` <!-- or "none" -->
+- **Test command:** `{{TEST_COMMAND}}`
+- **Test file pattern:** `{{TEST_FILE_PATTERN}}`
+- **Test language (for parity checker):** `{{TEST_PARITY_LANG}}` <!-- auto | js | py | go | custom -->
+- **UI verification:** {{UI_VERIFICATION}} <!-- e.g. "screenshot at 375x812" or "none" -->
+- **UI reference:** {{UI_REFERENCE}} <!-- e.g. "Figma link in Story" or "docs/design-prototype.html" or "none" -->
+- **Merge strategy:** `{{MERGE_STRATEGY}}` <!-- squash | merge | rebase -->
+- **Deploy model:** {{DEPLOY_MODEL}} <!-- e.g. "auto-deploy on main" | "staging then prod" | "release tag" -->
+- **Live verification:** {{LIVE_VERIFICATION}}
+- **Follow-up docs:** {{FOLLOW_UP_DOCS}} <!-- e.g. "README.md, CHANGELOG.md" or "none" -->
+- **Optional owner gates:** {{OWNER_GATES}} <!-- e.g. "none" or "pre-merge backup, optional device test" -->
+
+## Product Rules
+
+{{PRODUCT_RULES}}
+
+- Record non-obvious product decisions and their rationale as concise code comments where they apply.
+
+## Data & Compatibility
+
+{{DATA_RULES}}
+
+## Specs (OpenSpec)
+
+Changes are specified with [OpenSpec](https://github.com/Fission-AI/OpenSpec), pinned to version `{{OPENSPEC_VERSION}}`. Specs live in `openspec/specs/`, one capability per feature. Rules per artifact live in `openspec/config.yaml`.
+
+- A Story (new feature, extension, or major redesign) gets an OpenSpec change.
+- A bug gets one only if the fix changes a specified scenario.
+- Internal refactors, docs-only edits, tooling, and token-only visual tweaks get no change.
+- Existing behavior is not documented retroactively; specs grow only through changes.
+- Never choose silently between two valid readings of a criterion. Ask the product owner.
+
+## Tests
+
+- `{{TEST_COMMAND}}` runs the automated test suite.
+- Follow Red-Green test-first for spec changes: write one failing test per scenario, confirm it fails for the right reason, then implement until green.
+- Every scenario in a change has a matching active test (verified deterministically with `sdd_check_parity.py`).
+- Bug fixes without a scenario change get a regression test that fails before the fix and passes after.
+- {{WHAT_TESTS_DO_NOT_COVER}}
+
+## Branches, Pull Requests, Shipping
+
+- Never commit directly to `{{DEFAULT_BRANCH}}`. Work on a feature branch named after the Story key and slug.
+- Required CI check (`check`): `openspec validate --all --strict` and `{{TEST_COMMAND}}`.
+- Merge only on explicit go-ahead and green CI, using strategy `{{MERGE_STRATEGY}}`.
+- Never force-push or bypass a failing check.

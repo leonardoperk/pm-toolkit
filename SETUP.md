@@ -1,73 +1,69 @@
-# PM Toolkit, Setup Checklist
+# Setup Guide
 
-Use this file to track your onboarding progress at a new company. Run `/setup` for guided step-by-step setup, or fill in files directly and check off items here.
+Three one-time steps separate the reusable toolkit from your private company data and your product codebases.
 
----
+## Prerequisites
 
-## Quick Start
+- **Python 3.10+** (standard library is enough for all SDD scripts; install `numpy` and `matplotlib` if you use `pm-forecast` charts)
+- **Git**
+- **Node.js 22+ & OpenSpec CLI** (`npm install -g @fission-ai/openspec`) if you use the SDD skills (`pm-sdd-init`, `pm-spec`, `pm-build`, `pm-ship`)
+- **GitHub CLI (`gh`)** if you open PRs and watch CI checks from `pm-ship`
+- Optional MCP/CLI integrations for your issue tracker (Jira, Linear, GitHub Issues), docs tool (Confluence, Notion, ClickUp), support tool, or Figma
 
-```
-/setup
-```
+## Step 1: Link the Skills Into Your Agent Runtime (Once Per Machine)
 
-That command walks you through everything below, one step at a time, and writes your answers into the right files immediately.
+Clone `pm-toolkit` once, then run `scripts/link_skills.py` to wire `skills/` into whichever AI agent runtime(s) you use. No files are copied, so pulling updates immediately updates every runtime.
 
----
+```bash
+# Preview what will be linked
+python scripts/link_skills.py --target antigravity --target claude --dry-run
 
-## Checklist
+# Register for Antigravity (~/.gemini/config/skills.json)
+python scripts/link_skills.py --target antigravity
 
-### Priority 1, Core Context (Required for most commands)
+# Register for Claude Code (~/.claude/skills/pm-*)
+python scripts/link_skills.py --target claude
 
-These files are checked before every context-dependent command. Fill them in first.
-
-- [ ] **`PRODUCT_CONTEXT.md`**, What the product is, who it's for, core features, tech stack, Jira structure, strategic priorities
-- [ ] **`config/company-context.md`**, Company/business layer: overview, business model, competitors, team, metrics (product facts live in `PRODUCT_CONTEXT.md`)
-
-### Priority 2, Engineering & Technical
-
-- [ ] **`.claude/context/tech-stack.md`**, Backend, frontend, database, cloud infrastructure, deployment setup
-- [ ] **`.claude/knowledge/jira-standards.md`**, Project keys, ticket hierarchy, user role names for stories, module/feature area examples
-
-### Priority 3, Documentation & Workflows
-
-- [ ] **`.claude/knowledge/team-conventions.md`**, Documentation tools, writing standards, how PMs collaborate with engineering
-- [ ] **`.claude/commands/update-docs.md`**, ClickUp/Confluence/Notion workspace and document IDs for the `update-docs` command
-- [ ] **`.claude/commands/sprint-documentation-review.md`**, Product doc section structure for the `sprint-documentation-review` command
-
-### Priority 4, Design System (Optional)
-
-- [ ] **`config/design-system.md`**, Component library, brand colors, typography, spacing tokens
-
----
-
-## Files with `[FILL IN: ...]` Placeholders
-
-The following files contain placeholders. Scan them to see what's still missing:
-
-| File | What's in it |
-| --- | --- |
-| `PRODUCT_CONTEXT.md` | Product description, ICP, features, tech, Jira, strategy |
-| `config/company-context.md` | Company overview, team, business model, metrics |
-| `config/design-system.md` | Brand colors, components, typography |
-| `.claude/knowledge/jira-standards.md` | Project keys, role names, module examples |
-| `.claude/knowledge/team-conventions.md` | Tech stack, doc tools, team norms |
-| `.claude/commands/update-docs.md` | Doc tool IDs and workspace URLs |
-| `.claude/commands/sprint-documentation-review.md` | Doc section structure and IDs |
-
----
-
-## How to Verify Setup
-
-After filling in context, ask Claude:
-
-```
-What company am I at? What product do I work on?
+# Register for Codex / Cursor / generic .agents/skills/
+python scripts/link_skills.py --target agents
 ```
 
-If Claude answers correctly, setup is working. If it returns placeholder text or says it doesn't know, re-run `/setup` to fill in the remaining gaps.
+Open a fresh session in your agent runtime and verify that the 16 `pm-*` skills appear. To undo at any time, pass `--unlink`.
 
----
+## Step 2: Initialize Your Private PM Workspace (Once Per Company)
 
-## Resuming Setup
+Create or open a **private** folder for your company/product data (completely separate from `pm-toolkit`, never committed here) and run:
 
-Run `/setup` at any time. It skips sections that are already filled in and picks up from where you left off.
+```text
+pm-setup
+```
+
+`pm-setup` walks through a short interview and creates:
+
+- `workspace.yaml`: tracker keys, docs tool config, and paths to your product repositories
+- `PRODUCT_CONTEXT.md`: product overview, ICP, user roles, core features, strategic priorities
+- `config/company-context.md`: business model, competitors, team context
+- `config/tech-stack.md`: architecture and deployment overview
+- `config/story-standards.md`: your team's story format, roles, and module prefixes
+- `config/design-system.md` (optional): tokens, component library, Figma links
+- `knowledge/`, `projects/`, `reports/`: local directories for learnings, PRDs, prototypes, and reports
+
+You can pause and re-run `pm-setup` anytime; it skips sections that are already filled in.
+
+## Step 3: Initialize Any Product Repository for SDD (Once Per Repo)
+
+For any codebase where you want Spec-Driven Development (`pm-spec` -> `pm-build` / `pm-handover` -> `pm-ship`), open that repository (or pass its path from your PM workspace) and run:
+
+```text
+pm-sdd-init
+```
+
+It interviews you once for the repo's **Repo Profile** (stack, test runner, merge strategy, deploy model, optional UI reference, optional owner gates), guides you through `openspec init`, writes `AGENTS.md`, `openspec/config.yaml`, and `.github/workflows/check.yml`, and walks you through GitHub branch protection with a counter-test.
+
+## Verify the Toolkit Locally
+
+Run the built-in script and skill integrity tests from the `pm-toolkit` directory:
+
+```bash
+python -m unittest discover -s scripts/tests -v
+```

@@ -1,0 +1,38 @@
+# PM Workspace Configuration
+# Lives in your private PM workspace (never committed to the public pm-toolkit repo).
+# Skills read this file to resolve your tracker, docs tool, repos, and conventions.
+
+workspace:
+  name: "[FILL IN: company or workspace name]"
+  product_context: "PRODUCT_CONTEXT.md"
+  company_context: "config/company-context.md"
+  tech_stack: "config/tech-stack.md"
+  story_standards: "config/story-standards.md"
+  design_system: "config/design-system.md"
+  knowledge_dir: "knowledge"
+  projects_dir: "projects"
+  reports_dir: "reports"
+
+tracker:
+  tool: "[FILL IN: jira | linear | github-issues | none]"
+  product_project: "[FILL IN: project key for epics and product stories]"
+  engineering_project: "[FILL IN: project key for sprint velocity, or same as product_project]"
+  support_project: "[FILL IN: project key or support tool for CS tickets]"
+  epic_link_field: "parent"  # Field used to link Stories to their parent Epic
+  extra_fields: {}           # Optional tracker-specific fields, e.g. team field
+
+docs:
+  tool: "[FILL IN: confluence | notion | clickup | markdown | none]"
+  product_docs_url: "[FILL IN]"
+  local_docs_dir: ""         # Optional local docs mirror path
+  chatbot_gap_label: "docs-gap"
+  chatbot_gap_fallback_dir: "inputs/docs-gaps"
+
+# Product code repositories managed from this PM workspace.
+# SDD skills use these paths when invoked from the PM workspace, or auto-detect
+# the current repo when invoked directly inside a product repository.
+repos:
+  # example-app:
+  #   path: "../example-app"
+  #   default_delivery: "agentic"   # agentic | engineering
+  #   tracker_epic: "PROJ-1"        # optional standing Epic for fast-track stories

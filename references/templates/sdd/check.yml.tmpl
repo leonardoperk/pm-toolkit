@@ -1,0 +1,32 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [{{DEFAULT_BRANCH}}]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node (for OpenSpec CLI)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "{{NODE_MAJOR}}"
+
+      - name: Install OpenSpec CLI
+        run: npm install -g @fission-ai/openspec@{{OPENSPEC_VERSION}}
+
+      - name: Validate OpenSpec specs and changes
+        env:
+          OPENSPEC_TELEMETRY: "0"
+        run: openspec validate --all --strict
+
+      # Replace or extend the runtime setup below for Python / Go / Rust / etc.
+      - name: Install project dependencies
+        run: {{CI_INSTALL_COMMAND}}
+
+      - name: Run test suite
+        run: {{TEST_COMMAND}}

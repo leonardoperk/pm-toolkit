@@ -1,22 +1,17 @@
-# macOS
+# OS
 .DS_Store
 **/.DS_Store
 
 # Generated outputs (regenerate locally)
 outputs/
-tools/sprint-forecasting/outputs/
-forecasts/*.png
+*.png
 
-
-# Secrets & lokale Artefakte, nie committen
+# Secrets & local runtime state (never commit)
 .env
-.image_session.json
-.obsidian/workspace.json
+.claude/settings.local.json
+.obsidian/
 
 # Python
 __pycache__/
 *.pyc
 *.pyo
-
-# Obsidian vault config (local only)
-.obsidian/

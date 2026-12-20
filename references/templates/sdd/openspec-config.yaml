@@ -1,0 +1,75 @@
+# Template for <product-repo>/openspec/config.yaml
+#
+# `openspec init` creates the base file. `pm-sdd-init` fills the placeholders below
+# from the repo interview and writes `context`, `rules`, and `operations` into it.
+# Keep any keys `openspec init` created. Drop optional lines that do not apply.
+#
+# IMPORTANT: Every rule string MUST be quoted. An unquoted `: ` in YAML turns a
+# list item into a map and causes OpenSpec to drop the rule list for that artifact.
+
+schema: spec-driven
+
+context: |
+  {{PRODUCT_NAME}} is {{WHAT_IT_IS_AND_WHO_USES_IT}}.
+  Stack & platform: {{STACK_AND_PLATFORM}}
+  Language rule: {{LANGUAGE_RULE}}
+
+  Product principles:
+  {{PRODUCT_PRINCIPLES}}
+
+  Data & compatibility rules:
+  {{DATA_RULES}}
+
+  Spec slicing & threshold:
+  Specs are organized by capability in English kebab-case under openspec/specs/.
+  A change may touch several capabilities. Existing behavior is not documented
+  retroactively; specs grow only through changes.
+  A Story (new feature, extension, or major UX redesign) gets an OpenSpec change.
+  A bug gets one only if the fix changes a specified scenario.
+  Internal refactors, docs-only edits, tooling, and token-only visual tweaks get no change.
+
+  Traceability:
+  {{TRACKER_RULE}}
+  Every change records x-epic, x-story, and optional x-prd in .openspec.yaml.
+
+  {{UI_REFERENCE_RULE}}
+
+rules:
+  proposal:
+    - "Name the Story key (and parent Epic key if present) with its title in the first sentence of Why."
+    - "List explicit exclusions under a 'Non-goals' heading inside What Changes."
+    # optional, product-specific check on proposals:
+    - "{{PROPOSAL_PRINCIPLE_CHECK}}"
+  specs:
+    - "Describe externally observable behavior (UI, API, CLI, or persisted state). Avoid internal function names or styling tokens unless the requirement is explicitly about them."
+    - "Per requirement cover the normal path, every boundary where two reasonable people could expect different outcomes, and any impact on existing data or in-progress state."
+    - "Stop adding scenarios when another scenario would neither change implementation nor require a product decision."
+    - "Never choose silently between two valid readings of a criterion. Surface the ambiguity as an open question to the product owner and wait for the answer."
+    - "Use concrete example values in scenarios instead of vague placeholders."
+    - "Choose durable scenario names: automated tests mirror scenario names 1:1."
+    # optional, when UI language differs from spec language:
+    - "{{UI_TEXT_RULE}}"
+  design:
+    - "Record each settled product decision with its rationale and date."
+    - "State whether persisted data schemas or public API contracts change; if so, describe migration and backward compatibility."
+  tasks:
+    - "Write failing tests first (Red-Green): one test per scenario in {{TEST_FILE_PATTERN}}, matching scenario names 1:1."
+    - "Run {{TEST_COMMAND}} and confirm tests pass before checking off a task group."
+    # optional, when the product persists data:
+    - "If stored data shape changes, include migration tests with data in the previous format."
+    # optional, when docs must stay in sync with changes:
+    - "Check {{FOLLOW_UP_DOCS}} and update affected passages in the same change."
+    # optional, for UI products:
+    - "Verify affected UI states visually at {{VIEWPORT}}."
+
+operations:
+  apply:
+    guidance:
+      - "Follow Red-Green test-first: add failing scenario tests before writing production code."
+      - "Record product-owner rationales for non-obvious product rules as concise code comments where they apply."
+      - "Run {{TEST_COMMAND}} and report exact pass/fail counts before marking tasks complete."
+      # optional, when UI is settled in a reference prototype or design system:
+      - "{{UI_APPLY_GUIDANCE}}"
+  archive:
+    guidance:
+      - "After syncing delta specs into openspec/specs/, run sdd_check_sync.py and openspec validate --all --strict before archiving."
