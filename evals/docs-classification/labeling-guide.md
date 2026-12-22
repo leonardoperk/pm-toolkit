@@ -1,7 +1,7 @@
 # Labeling Guide, the ground truth
 
 This is the **human-owned definition** of what a shipped story needs. The eval measures
-whether the `/sprint-documentation-review` classifier reproduces *these* labels. The
+whether the `pm-docs-review` classifier reproduces *these* labels. The
 labels are set per story by a human and never derived from a classifier run. Since v3 the
 command's rule list uses this definition on purpose, so the eval measures whether the
 classifier can *apply* it to bare ticket text. That stays a real test: the per-story

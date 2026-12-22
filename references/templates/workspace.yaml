@@ -6,7 +6,9 @@ workspace:
   name: "[FILL IN: company or workspace name]"
   product_context: "PRODUCT_CONTEXT.md"
   company_context: "config/company-context.md"
+  strategy_context: "config/strategy-context.md"  # Optional: current OKRs, active bets, explicit non-bets
   tech_stack: "config/tech-stack.md"
+  ai_constraints: "config/ai-constraints.md"      # Optional: models, privacy boundaries, eval standards, latency/cost limits
   story_standards: "config/story-standards.md"
   design_system: "config/design-system.md"
   knowledge_dir: "knowledge"
@@ -14,7 +16,7 @@ workspace:
   reports_dir: "reports"
 
 tracker:
-  tool: "[FILL IN: jira | linear | github-issues | none]"
+  tool: "[FILL IN: jira | linear | github-issues | csv | none]"
   product_project: "[FILL IN: project key for epics and product stories]"
   engineering_project: "[FILL IN: project key for sprint velocity, or same as product_project]"
   support_project: "[FILL IN: project key or support tool for CS tickets]"

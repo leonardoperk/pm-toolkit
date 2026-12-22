@@ -1,47 +1,63 @@
 ---
 name: pm-prd
-description: Create a problem-first Hybrid PRD through natural conversation and optionally open the corresponding Epic in the configured issue tracker. Use when shaping a multi-story initiative or feature bet that needs clear problem framing, evidence, success metrics, and non-goals before slicing into Stories.
+description: Draft or upgrade a problem-first One-Pager or Full Hybrid PRD (including Commercial/GTM, Risks/Rollback, and conditional AI Capability specs). Supports both greenfield interviews and intake/upgrade of messy rough drafts, CEO notes, or existing docs. Optionally opens the linked tracker Epic on approval.
 ---
 
 # PM PRD
 
-Drafts an **Epic-level Hybrid PRD** focused on problem, evidence, success metrics, and high-level solution alignment. Detailed edge-case behavior belongs later in Story-level OpenSpec changes (`pm-spec`), not inside the PRD.
+Creates an **Epic-level One-Pager or Hybrid PRD** covering problem, evidence, commercial fit, risks, success metrics, and (when AI-powered) AI failure/eval constraints. Detailed edge-case behavior belongs later in Story-level OpenSpec changes (`pm-spec`), not inside the PRD.
+
+## Input Contract
+
+- **Accepted channels:** Greenfield conversation, rough notes/CEO pitch, existing Notion/Confluence/Google Doc paste, tracker ticket, or Discovery outputs (`pm-signals`, `pm-compete`, `pm-decision`, `projects/prototypes/<slug>/brief.md`). Works standalone without `workspace.yaml`.
+- **Hard minimum:** An initiative description plus either the target user problem or a source draft to diagnose/upgrade. Do not invent business goals or evidence to fill blank sections.
+- **Graceful degradation:** Optional `workspace.yaml`, `PRODUCT_CONTEXT.md`, `config/company-context.md`, `config/strategy-context.md`, `config/ai-constraints.md`, and `knowledge/prd-learnings.md`. Missing files produce a brief top-level note (`Missing context: X -> check manually`) while the PRD continues with explicit `TBD` markers.
+
+## Modes (Confirm Up Front)
+
+- **Depth:**
+  - `One-Pager`: fast alignment pitch (Core Questions + Success Metrics + Non-Goals + top Risks). Use before committing full discovery.
+  - `Full Hybrid PRD`: complete Epic contract adding Flows, Business Rules, Commercial/Packaging/GTM, Risks/Rollback, and AI Capability Spec (when applicable).
+- **Entry:**
+  - `Greenfield Interview`: build collaboratively from scratch.
+  - `Intake / Upgrade`: ingest an existing rough draft, memo, or stakeholder wish list, map what is already solid, expose missing evidence/metrics/non-goals, and restructure cleanly without dropping author intent.
 
 ## Before You Start
 
-1. Read `workspace.yaml`, `PRODUCT_CONTEXT.md`, and `knowledge/prd-learnings.md` (if present) in the PM Workspace. If core context files still have `[FILL IN:` placeholders, point to `pm-setup` first.
-2. Read the canonical template at [prd-hybrid.md](../../references/templates/prd-hybrid.md).
-3. If Discovery artifacts exist (`projects/prototypes/<slug>/brief.md`, `reports/signals/`, `reports/competitive/`), read them first so the user does not repeat already-gathered evidence.
+1. Read available PM Workspace context (`workspace.yaml`, `PRODUCT_CONTEXT.md`, `config/strategy-context.md`, `config/ai-constraints.md`, `knowledge/prd-learnings.md`).
+2. Read [prd-hybrid.md](../../references/templates/prd-hybrid.md) and, when quantifying business impact or ROI bounds, [impact-estimation-framework.md](../../references/frameworks/impact-estimation-framework.md).
+3. Read any linked Discovery inputs (`brief.md`, signal/competitive reports, decision memos) so the user never repeats already-gathered evidence.
 
 ## Workflow
 
-### 1. Conversational Discovery Interview
-Invite the user to explain the initiative in their own words. Actively map what they share to the Hybrid PRD structure:
-- **Core Questions:** Description (1 paragraph), Problem (1 to 2 sentences), Why (evidence vs. assumptions), Success (1 primary metric + leading/guardrail metrics), Audience, What (high-level direction), Non-Goals.
-- **Solution Alignment:** Key capabilities (candidate Story slices with Must/Should/Nice priority), key user flows, key business rules and constraints.
-- **Execution:** Rollout/experiment plan and target milestones.
+### 1. Capture or Ingest Content
+Map input directly onto the template sections:
+- **Core Questions:** Description, Problem, Why (verified evidence vs. assumptions), Success (1 primary + leading/week-4 retention + guardrails), Audience (roles + ARR/segment tier), What (high-level direction), Non-Goals.
+- **Solution Alignment *(Full PRD)*:** Candidate Story slices (with Release Cut: Beta/GA/Follow-up + delivery path), Key User Flows, Business Rules/RBAC/Compliance.
+- **Commercial, Packaging & GTM *(Full PRD)*:** Tier/packaging, business lever, bounded impact range (`impact-estimation-framework.md` when material), Sales/CS enablement.
+- **AI Capability Spec *(only if AI-powered)*:** Task boundaries, error/hallucination tolerance, link to `pm-ai-eval`, latency/token cost envelope, human-in-the-loop fallback, data privacy/zero-training boundary.
+- **Risks, Dependencies & Rollback:** Key risks, owners, rollback/kill trigger.
+- **Execution:** Feature-flag/beta rollout, instrumentation check, milestones.
 
-Ask targeted, conversational follow-up questions only for missing or weak sections. Mark genuine unknowns as `TBD` rather than forcing fake precision.
+Ask targeted follow-up questions in bundled rounds only for weak or missing sections. Mark genuine unknowns `TBD` instead of forcing fake precision.
 
-### 2. Completeness Check
-Summarize captured sections vs. gaps in one compact status view and ask whether to fill any remaining gaps or proceed with `TBD` markers.
+### 2. Completeness & Honesty Check
+Show a compact status table of sections (`Ready` | `Weak / Assumed` | `TBD / Missing`). Flag explicitly if impact estimates lack baselines or AI features lack an eval plan.
 
 ### 3. Write the PRD
-Save to `projects/[initiative-slug]/prd.md` in the PM Workspace using [prd-hybrid.md](../../references/templates/prd-hybrid.md). Link any Discovery inputs (`brief.md`, signal/competitive reports) in the header.
+Save to `projects/[initiative-slug]/prd.md` using [prd-hybrid.md](../../references/templates/prd-hybrid.md) (omitting inapplicable optional blocks like AI Capability Spec for deterministic features, and trimming Solution Alignment in `One-Pager` mode). Link all Discovery inputs in the header.
 
-### 4. Open Tracker Epic (On Approval Only)
-Ask for explicit approval before creating an Epic in the issue tracker configured in `workspace.yaml` (`tracker.tool`, `tracker.product_project`, `tracker.extra_fields`):
-- **Issue type:** Epic
-- **Summary:** Initiative name
-- **Description:** Description, Problem, Why, Success Metrics, Non-Goals, Candidate Capabilities, and link/path to the PRD file.
-- Record the created **Epic Key** back into the `**Tracker Epic:**` line of `prd.md` so `pm-slice` and `pm-spec` inherit it automatically.
+### 4. Open Tracker Epic *(On Explicit Approval Only)*
+Only if a tracker is configured in `workspace.yaml` and the user approves:
+- Create the Epic (`tracker.product_project`, `tracker.extra_fields`) with Problem, Why, Success Metrics, Non-Goals, Candidate Capabilities, and PRD link/path.
+- Write the created **Epic Key** back to `**Tracker Epic:**` in `prd.md`.
 
 ### 5. Capture Learnings & Next Steps
-Ask once whether to append any process learnings to `knowledge/prd-learnings.md` in the PM Workspace. Point to logical next steps: `pm-prd-review` (pressure-test before slicing) or `pm-slice` (cut into linked Stories).
+Ask once whether to append durable lessons to `knowledge/prd-learnings.md`. Point to logical next steps: `pm-ai-eval` (if AI-powered), `pm-prd-review` (pressure-test before slicing), or `pm-slice`.
 
 ## Rules
 
-- **Keep PRD at Epic altitude:** Do not write exhaustive `GIVEN/WHEN/THEN` scenarios here; save zero-ambiguity contracts for `pm-spec` per Story.
-- **Separate evidence from assumptions:** Never dress guesses as validated evidence in the `Why` section.
-- **Approval gate before tracker write:** Never create the Epic until the user approves the PRD draft.
+- **Keep PRD at Epic altitude:** Save exhaustive `GIVEN/WHEN/THEN` scenarios for Story-level `pm-spec`.
+- **Separate evidence from assumptions:** Never dress guesses or single anecdotes as validated evidence.
+- **Approval gate before tracker write:** Never create or edit an Epic until the user approves the draft.
 - **Workspace only:** Write PRDs and learnings strictly inside the PM Workspace, never into `pm-toolkit`.

@@ -331,6 +331,7 @@ class TestPmMathScripts(unittest.TestCase):
         self.assertAlmostEqual(res_share["probability"], 50.0)
 
     def test_forecast_epic_scenarios(self):
+        # Reference velocity: 10 / 5 = 2.0 stories/sprint; remaining: 20 - 4 = 16 stories
         res = forecast_epic.run_epic_forecast(
             reference_epic_name="Ref",
             reference_stories_completed=10,
@@ -342,6 +343,37 @@ class TestPmMathScripts(unittest.TestCase):
         )
         self.assertAlmostEqual(res["scenarios"]["velocity_based"], 8.0)
         self.assertAlmostEqual(res["scenarios"]["conservative"], 10.0)
+        self.assertAlmostEqual(res["scenarios"]["optimistic"], 16 / 2.4, places=4)
+        self.assertAlmostEqual(res["scenarios"]["scope_growth"], 10.0)
+        expected_avg = (8.0 + 10.0 + (16 / 2.4) + 10.0) / 4.0
+        self.assertAlmostEqual(res["scenarios"]["average"], expected_avg, places=4)
+        self.assertAlmostEqual(res["completion_sprints"]["average"], 10 + expected_avg, places=4)
+
+        # Ensure completed stories are not double-counted when scaling
+        res_done = forecast_epic.run_epic_forecast(
+            reference_epic_name="Ref",
+            reference_stories_completed=10,
+            reference_sprints_taken=5,
+            target_epic_name="DoneTarget",
+            target_total_stories=20,
+            target_stories_completed=20,
+            current_sprint=10,
+        )
+        self.assertEqual(res_done["scenarios"]["velocity_based"], 0.0)
+        self.assertEqual(res_done["scenarios"]["scope_growth"], 0.0)
+        self.assertEqual(res_done["scenarios"]["average"], 0.0)
+
+        with self.assertRaises(ValueError):
+            forecast_epic.run_epic_forecast(
+                reference_epic_name="Ref",
+                reference_stories_completed=10,
+                reference_sprints_taken=5,
+                target_epic_name="Bad",
+                target_total_stories=20,
+                target_stories_completed=4,
+                current_sprint=10,
+                scope_growth=-0.1,
+            )
 
     def test_rice_over_capacity_has_no_empty_first_quarter(self):
         calc = rice_prioritizer.RICECalculator()
@@ -351,6 +383,21 @@ class TestPmMathScripts(unittest.TestCase):
         self.assertEqual(len(roadmap), 1)
         self.assertEqual(roadmap[0]["quarter"], 1)
         self.assertTrue(roadmap[0]["over_capacity"])
+
+    def test_rice_validation_rejects_invalid_inputs(self):
+        calc = rice_prioritizer.RICECalculator()
+        with self.assertRaises(ValueError):
+            calc.calculate_rice(100, "super", "high", "m")
+        with self.assertRaises(ValueError):
+            calc.calculate_rice(100, "high", "certain", "m")
+        with self.assertRaises(ValueError):
+            calc.calculate_rice(100, "high", "high", "xxl")
+        with self.assertRaises(ValueError):
+            calc.calculate_rice(-5, "high", "high", "m")
+        with self.assertRaises(ValueError):
+            calc.calculate_rice("", "high", "high", "m")
+        with self.assertRaises(ValueError):
+            calc.generate_roadmap([], team_capacity=0)
 
 
 if __name__ == "__main__":

@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """
-Automated integrity and portability test suite for all 16 v2 skills.
+Automated integrity and portability test suite for all 18 v2 skills.
 
 Verifies:
-  1. All 16 expected skills exist with valid agentskills.io frontmatter (name + description only).
+  1. All 18 expected skills exist with valid agentskills.io frontmatter (name + description only).
   2. Zero vendor-specific / Claude-only syntax or runtime lock-in.
-  3. Zero personal, company, tvrd, or em-dash leaks across all v2 deliverables.
+  3. Zero personal, company, tvrd, course-artifact, or em-dash leaks across all v2 deliverables.
   4. Every relative markdown link inside skills/ resolves to an existing file on disk.
-  5. link_skills.py discovers all 16 skills cleanly.
+  5. Every file under references/ is linked from at least one skill (zero orphan references).
+  6. link_skills.py discovers all 18 skills cleanly.
 """
 
 import re
@@ -17,6 +18,7 @@ from pathlib import Path
 
 TOOLKIT_ROOT = Path(__file__).resolve().parent.parent.parent
 SKILLS_DIR = TOOLKIT_ROOT / "skills"
+REFERENCES_DIR = TOOLKIT_ROOT / "references"
 sys.path.insert(0, str(TOOLKIT_ROOT / "scripts"))
 
 import link_skills
@@ -26,8 +28,10 @@ EXPECTED_SKILLS = sorted(
         "pm-setup",
         "pm-signals",
         "pm-compete",
+        "pm-decision",
         "pm-prototype",
         "pm-prd",
+        "pm-ai-eval",
         "pm-prd-review",
         "pm-slice",
         "pm-forecast",
@@ -37,7 +41,7 @@ EXPECTED_SKILLS = sorted(
         "pm-build",
         "pm-ship",
         "pm-docs-review",
-        "pm-release-notes",
+        "pm-launch",
         "pm-outcome",
     ]
 )
@@ -64,6 +68,8 @@ BANNED_LEAK_PATTERNS = [
     r"leo\.per",
     r"@me\.com",
     r"\u2014",  # em-dash
+    r"TaskFlow",
+    r"Module 2\.2",
 ]
 
 MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
@@ -82,7 +88,7 @@ def parse_frontmatter(text: str) -> dict[str, str]:
 
 
 class TestSkillsIntegrity(unittest.TestCase):
-    def test_exact_16_skills_discovered(self):
+    def test_exact_18_skills_discovered(self):
         discovered = [p.name for p in link_skills.discover_skills(SKILLS_DIR)]
         self.assertEqual(discovered, EXPECTED_SKILLS)
 
@@ -145,6 +151,21 @@ class TestSkillsIntegrity(unittest.TestCase):
                     resolved.exists(),
                     f"Broken link '{target}' in skills/{name}/SKILL.md (resolved: {resolved})",
                 )
+
+    def test_no_orphan_reference_files(self):
+        referenced: set[Path] = set()
+        for name in EXPECTED_SKILLS:
+            skill_file = SKILLS_DIR / name / "SKILL.md"
+            text = skill_file.read_text(encoding="utf-8")
+            for target in MD_LINK_RE.findall(text):
+                if target.startswith(("http://", "https://", "#")):
+                    continue
+                resolved = (skill_file.parent / target).resolve()
+                referenced.add(resolved)
+
+        all_refs = [p.resolve() for p in REFERENCES_DIR.rglob("*") if p.is_file()]
+        orphans = [str(p.relative_to(TOOLKIT_ROOT)) for p in sorted(all_refs) if p not in referenced]
+        self.assertEqual(orphans, [], f"Orphan file(s) in references/: {orphans}")
 
 
 if __name__ == "__main__":

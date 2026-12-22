@@ -1,17 +1,17 @@
 # PM Toolkit
 
-A portable, LLM-agnostic PM setup covering the full loop from discovery to production. It connects classic product management workflows (customer signals, competitive research, discovery prototyping, PRDs, story slicing, forecasting, docs review, outcome tracking) with Spec-Driven Development on top of [OpenSpec](https://github.com/Fission-AI/OpenSpec).
+A portable, LLM-agnostic PM setup covering the full loop from discovery and strategy through execution to post-launch outcomes. It pairs B2B SaaS and AI product management workflows (signals and win/loss synthesis, competitive packaging teardowns, strategy decision memos, UI and AI discovery prototypes, PRDs, AI eval specs, story slicing, delivery forecasting, docs review, multi-audience launches, outcome reviews) with Spec-Driven Development on top of [OpenSpec](https://github.com/Fission-AI/OpenSpec).
 
-I built this for my own work because no off-the-shelf setup fit how I actually work. This repo holds the generic tool layer: zero company data, ready to plug into a private PM workspace and any product code repository.
+I built this for my own work because no off-the-shelf setup fit how I actually work. This repo holds the generic tool layer only: zero company data, ready to plug into a private PM workspace and any product code repository.
 
 ## How the pieces connect
 
 ```text
-DISCOVERY (PM Workspace)               SLICING                  SPEC (Product Repo)
-pm-signals / pm-compete                pm-slice                 pm-spec
-pm-prototype (OST + Assumptions)  -->  Epic -> Linked Stories -> 1 Story = 1 OpenSpec Change
-pm-prd -> pm-prd-review                pm-forecast / RICE       (zero ambiguity, mapping-table sign-off)
-                                                                       |
+DISCOVERY & STRATEGY (PM Workspace)     SHAPING & AI EVAL        SLICING & SPEC
+pm-signals (Quant + Qual/Win-Loss)      pm-prd (1-pager / full)  pm-slice (cuts + tracking)
+pm-compete (Pricing/DHM/Battlecard) --> pm-ai-eval (if AI)   --> pm-forecast (Monte Carlo / Epic)
+pm-decision (Trade-off Memo)            pm-prd-review (4+1)      pm-spec (1 Story = 1 Change)
+pm-prototype (UI + Non-UI/AI)                                          |
                                                     +------------------+------------------+
                                                     |                                     |
                                                     v                                     v
@@ -26,11 +26,11 @@ pm-prd -> pm-prd-review                pm-forecast / RICE       (zero ambiguity,
                                                     +------------------+------------------+
                                                                        |
                                                                        v
-                                                       POST-LAUNCH & LOOP CLOSURE
-                                                       pm-docs-review | pm-release-notes | pm-outcome
+                                                       LAUNCH, DOCS & LOOP CLOSURE
+                                                       pm-docs-review | pm-launch | pm-outcome
 ```
 
-Discovery and delivery are not forced into one rigid pipeline. Small, clear features enter straight at `Story -> pm-spec`. Bug fixes that only restore existing behavior, refactors, and token tweaks skip OpenSpec completely.
+Every PM skill follows an explicit **Input Contract**: flexible input channels (tracker/MCP, CSV/Markdown exports, repo artifacts, or pasted text) with a strict minimum-evidence gate and visible degradation notes when optional workspace context (ARR tiers, OKRs, AI constraints) is missing. Small, clear features enter straight at `Story -> pm-spec`. Bug fixes that only restore existing behavior, refactors, and token tweaks skip OpenSpec completely.
 
 ## Epics, Stories, and OpenSpec
 
@@ -38,8 +38,10 @@ Each layer has one job:
 
 | Layer | Artifact | Lives where | Job |
 |---|---|---|---|
-| **Initiative** | Epic + Hybrid PRD | Issue tracker + PM Workspace | Problem, evidence, success metrics, non-goals |
-| **Shippable slice** | User Story (`parent = Epic`) | Issue tracker | Independently valuable user slice, backlog and forecasting unit |
+| **Strategy / Bet** | Decision Memo | PM Workspace | Rumelt diagnosis, options (including Do Nothing), opportunity cost, recommendation |
+| **Initiative** | Epic + Hybrid PRD | Issue tracker + PM Workspace | Problem, evidence, commercial/GTM fit, AI risks, success metrics, non-goals |
+| **AI Contract** | AI Eval Spec *(when AI)* | PM Workspace | Golden dataset, asymmetric error costs, guardrails, latency/cost envelope, go-live gate |
+| **Shippable slice** | User Story (`parent = Epic`) | Issue tracker | Independently valuable user slice with release cut, tracking check, and delivery path |
 | **Behavioral contract** | OpenSpec Change (`proposal`, delta `specs`, `design`, optional `tasks`) | Product Repo (`openspec/changes/`) | Zero-ambiguity `GIVEN/WHEN/THEN` scenarios signed off before building; links back via `x-epic`, `x-story`, `x-prd` in `.openspec.yaml` |
 | **Living product truth** | OpenSpec Main Specs | Product Repo (`openspec/specs/`) | Current production behavior, updated only when changes ship |
 
@@ -47,47 +49,51 @@ The behavioral spec is the seam. From there, a Story takes one of two equal path
 - **Path A (Agentic Dev):** adds `tasks.md`, builds Red-Green test-first from the signed-off scenarios, runs deterministic parity and sync scripts, verifies with an independent reviewer pass, and ships through a PR + CI gate.
 - **Path B (Engineering Handover):** skips `tasks.md`, enriches the existing Story in your team's story format, links the signed-off Spec as the test contract, and carries over settled product decisions so engineers do not have to re-ask solved questions.
 
-OpenSpec handles the spec schema, validation (`openspec validate --all --strict`), and change tracking. This toolkit does not reimplement OpenSpec; its skills call OpenSpec's CLI directly and add what a PM workflow needs around it (ambiguity gate, sign-off table, Epic/Story linkage, deterministic parity/sync checks, PR/merge gates, and handover).
+OpenSpec handles the spec schema, validation (`openspec validate --all --strict`), and change tracking. This toolkit calls OpenSpec's CLI directly and adds what a PM workflow needs around it (ambiguity gate, sign-off table, Epic/Story linkage, deterministic parity/sync checks, PR/merge gates, and handover).
 
-## The 16 skills
+## The 18 skills
 
 | Stage | Skill | What it does |
 |---|---|---|
-| **Setup** | `pm-setup` | Initializes a private PM Workspace (`workspace.yaml`, product/company context, tech stack, story standards) without touching the tool repo |
-| **Discovery** | `pm-signals` | Reads a batch of support tickets or customer feedback in one pass -> ranked bugs, feature requests, pain points, gaps, candidate opportunities |
-| **Discovery** | `pm-compete` | Parallel per-competitor research with source tags -> comparison matrix, positioning angles, whitespace opportunities |
-| **Discovery** | `pm-prototype` | Opportunity Solution Tree (3+ directions) -> rough drafts -> Assumption Mapping -> clickable prototype and `brief.md` outside the prod repo |
-| **Discovery** | `pm-prd` | Conversational problem-first Hybrid PRD and tracker Epic creation |
-| **Discovery** | `pm-prd-review` | Four independent review lenses in parallel (engineer, executive, user researcher, product analyst) |
-| **Slicing** | `pm-slice` | Slices a PRD into independently valuable Stories in one pass, linked to the parent Epic and tagged with delivery path |
-| **Planning** | `pm-forecast` | Runs deterministic Python scripts for day-by-day Monte Carlo sprint forecasts, 4-scenario epic timelines, and capacity-aware RICE scoring |
+| **Setup** | `pm-setup` | Initializes a private PM Workspace (`workspace.yaml`, product/company/strategy context, ARR tiers, tech stack, AI constraints, story standards) |
+| **Discovery** | `pm-signals` | Mode A: support/feedback triage with ARR/segment weighting and chunked batching (>100 items); Mode B: qualitative interviews & win/loss synthesis (quotes, mental models, contradictions) |
+| **Discovery** | `pm-compete` | Parallel competitor research with strict source tags -> pricing/packaging teardown, DHM moat check, positioning, whitespace, optional sales battlecard |
+| **Strategy** | `pm-decision` | 1-2 page Strategy & Decision Memo (Rumelt diagnosis, options incl. Do Nothing, opportunity cost, bounded impact, risks, clear recommendation, revisit trigger) |
+| **Discovery** | `pm-prototype` | OST (3+ directions) -> rough drafts -> Assumption Mapping -> UI clickdummy or Non-UI/AI Wizard-of-Oz prototype with quantifiable kill criterion & 5-question test script |
+| **Shaping** | `pm-prd` | One-Pager or Full Hybrid PRD (Greenfield interview or Intake/Upgrade of rough drafts) covering Commercial/GTM, Risks/Rollback, and conditional AI Capability specs |
+| **AI Quality** | `pm-ai-eval` | Pre-build AI evaluation & guardrail spec: task taxonomy, human-owned golden dataset, asymmetric error costs, failure modes, latency/token cost envelope, fallback UX, go-live gate |
+| **Review** | `pm-prd-review` | Parallel senior review lenses (Engineer, Executive, User Researcher, Product Analyst) + automatic 5th Enterprise GTM/Security/Compliance lens when triggered |
+| **Slicing** | `pm-slice` | Single-pass vertical Story slicing with Release Cuts (Beta/GA/Follow-up), risk-first sequence, mandatory analytics/instrumentation coverage, and Epic linkage |
+| **Planning** | `pm-forecast` | Deterministic Python scripts for day-by-day Monte Carlo sprint forecasts, 4-scenario epic timelines (incl. scope growth), and validated RICE sanity-check ranking |
 | **SDD Setup** | `pm-sdd-init` | Sets up any product repo (web, API, CLI, fullstack) with OpenSpec, a repo-specific `AGENTS.md` profile, automated tests, and CI check |
 | **Spec** | `pm-spec` | Ambiguity audit -> OpenSpec change (`proposal`, `specs`, `design`) -> Criterion-to-Scenario sign-off table -> `Spec:` commit |
 | **Handover** | `pm-handover` | Enriches the Story in team format with linked Spec contract and settled decisions (slices by user value only on unsliced Epics) |
 | **Build** | `pm-build` | Red-Green test-first build -> `sdd_check_parity.py` 1:1 scenario-to-test check -> independent adversarial verification |
 | **Ship** | `pm-ship` | Syncs delta specs -> `sdd_check_sync.py` verbatim check -> archives -> plain-language push/merge gates -> live check -> closes Story |
-| **Docs** | `pm-docs-review` | Checks shipped sprints, archived OpenSpec changes, or chatbot gaps -> recall-first doc update proposals behind an approval gate |
-| **Comms** | `pm-release-notes` | Turns completed sprints or archived OpenSpec changes into customer-facing release notes |
-| **Outcome** | `pm-outcome` | Compares a shipped Epic's actual metrics and support signals against the original PRD Success Metrics, feeding learnings back into discovery |
+| **Docs** | `pm-docs-review` | Recall-first doc proposals from sprints, OpenSpec archives, PR lists, chatbot gaps, or manual edits, with a mandatory feature-flag/GA check behind an approval gate |
+| **Launch** | `pm-launch` | Multi-audience launch comms from verified shipped work: external release notes, internal Sales & CS enablement brief, admin/breaking notices, and GTM readiness checklist |
+| **Outcome** | `pm-outcome` | Post-launch review vs. PRD metrics with confounders/cohort check, AI telemetry (when relevant), Keep/Iterate/Sunset decision, 5-line exec readout, and next-loop opportunities |
 
 `pm-docs-review` has its own regression eval measuring recall on 29 human-confirmed stories: [evals/docs-classification/](evals/docs-classification/README.md).
 
 ## Deterministic scripts (not prose)
 
-Checks that should never depend on an LLM eyeballing counts run as tested Python scripts in `scripts/` (covered by `scripts/tests/`):
+Checks and math that should never depend on an LLM eyeballing counts run as tested Python scripts in `scripts/` (covered by `scripts/tests/`):
 
 - `sdd_run.py`: runs repo commands (`openspec`, `git`, `gh`, test runners) inside a target product root without changing the caller's working directory.
 - `sdd_check_parity.py`: verifies 1:1 parity between OpenSpec scenario names and active tests (JS/TS, Python, Go, or custom regex; flags skipped tests as failures).
 - `sdd_check_sync.py`: verifies before archiving that every `ADDED` and `MODIFIED` requirement and scenario landed verbatim in `openspec/specs/` and every `REMOVED` requirement is gone.
-- `forecast_sprint.py`, `forecast_epic.py`, `rice_prioritizer.py`: sprint Monte Carlo, 4-scenario epic timelines, and capacity-checked RICE prioritization.
+- `forecast_sprint.py`: day-by-day Monte Carlo sprint forecast (with honest fallback to plain historical share when given only per-sprint totals and 1 sprint left).
+- `forecast_epic.py`: 4-scenario epic timeline over remaining stories only (`1.0x` base, `0.8x` conservative, `1.2x` optimistic, and configurable `--scope-growth`).
+- `rice_prioritizer.py`: strictly validated RICE sanity-check ranking and capacity fit check (explicitly framed as non-dependency-aware).
 - `link_skills.py`: registers `skills/` across runtimes without copying files.
 
 ## Architecture: tool, workspace, product repo
 
 Three things stay strictly separated so the toolkit works across companies, repos, and AI runtimes:
 
-1. **Tool (`pm-toolkit`, this repo):** Portable `agentskills.io` skills (`skills/*/SKILL.md`), templates, reviewer lenses (`references/`), deterministic scripts (`scripts/`), and evals (`evals/`). Zero company data, never mutated at runtime.
-2. **PM Workspace (your private folder):** Holds `workspace.yaml`, `PRODUCT_CONTEXT.md`, company context, PRDs, discovery prototypes, reports, and captured learnings (`knowledge/`).
+1. **Tool (`pm-toolkit`, this repo):** Portable `agentskills.io` skills (`skills/*/SKILL.md`), templates, frameworks, and reviewer lenses (`references/`), deterministic scripts (`scripts/`), and evals (`evals/`). Zero company data, never mutated at runtime.
+2. **PM Workspace (your private folder):** Holds `workspace.yaml`, `PRODUCT_CONTEXT.md`, company/strategy/AI context, PRDs, decision memos, AI eval specs, discovery prototypes, reports, and captured learnings (`knowledge/`).
 3. **Product Repo (each codebase):** Holds its own `AGENTS.md` (stack, test command, merge strategy, deploy model, optional UI/owner rules), `openspec/`, code, tests, and CI check. Someone cloning the product repo without this toolkit can still work spec-first with plain OpenSpec.
 
 Because the skills follow the open `agentskills.io` format with zero vendor-specific tool syntax, one `skills/` folder loads into **Antigravity / Gemini**, **Claude Code**, **OpenAI Codex**, and **Cursor** via `scripts/link_skills.py`.
@@ -102,9 +108,10 @@ Because the skills follow the open `agentskills.io` format with zero vendor-spec
 ## Honest limitations
 
 - It does not replace product judgment. Forecasts assume stable teams and comparable story sizes; automated reviews are a first pass, not sign-off; CI proves scenarios pass, not that you wrote the right scenarios.
+- `pm-decision`, `pm-ai-eval`, `pm-launch`, and the upgraded Input Contract / SaaS+AI sections are newly added and verified by automated integrity and script tests, not yet field-tested across multiple quarters with a live team.
 - `pm-handover` has been validated for story format and zero-loss scenario coverage, not yet measured with a live engineering team over multiple sprints.
 - The v2 SDD scripts and full Path A loop have been tested on a real web PWA (`sdd_check_parity.py`, `sdd_check_sync.py`) and end-to-end on a Node.js CLI test repo; multi-service enterprise repos remain unverified.
-- Requires real context and data to be useful. An unconfigured workspace produces generic output.
+- Requires real context and data to be useful. An unconfigured workspace triggers explicit degradation notes and generic output.
 
 ## Getting started
 

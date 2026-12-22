@@ -6,7 +6,7 @@ Universal instructions for AI agents working with or inside `pm-toolkit`.
 
 This repository is the **tool layer** only. It contains zero company data, zero project reports, and zero runtime state.
 
-1. **Tool (`pm-toolkit/`):** Portable skills (`skills/<name>/SKILL.md`), templates & reviewer lenses (`references/`), deterministic scripts (`scripts/`), and evals (`evals/`).
+1. **Tool (`pm-toolkit/`):** Portable skills (`skills/<name>/SKILL.md`), templates, frameworks & reviewer lenses (`references/`), deterministic scripts (`scripts/`), and evals (`evals/`).
 2. **PM Workspace (separate private folder):** Holds `workspace.yaml`, product/company context, PRDs, reports, and captured learnings (`knowledge/`). Skills read from and write learnings to the PM Workspace, never into `pm-toolkit/`.
 3. **Product Repositories:** Each product code repo holds its own `AGENTS.md` (with Repo Profile), `openspec/config.yaml`, `openspec/specs/`, tests, and CI gate.
 

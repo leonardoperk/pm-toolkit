@@ -124,6 +124,11 @@ def run_forecast(
         f"\nSimulated {num_simulations:,} ways the {periods_left} {unit} left could go "
         f"(each a random combination of historical {unit})."
     )
+    if mode == "daily":
+        print(
+            "Note: assumes independent daily throughput; if your team closes most stories "
+            "on the last days of a sprint, treat mid-sprint estimates conservatively."
+        )
     print(f"\nProbability of completing all {remaining} items: {probability:.1f}%")
     print(f"Confidence: {level} ({insight})")
     print(f"\nItems completed in the {unit} left:")

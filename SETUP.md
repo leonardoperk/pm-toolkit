@@ -28,7 +28,7 @@ python scripts/link_skills.py --target claude
 python scripts/link_skills.py --target agents
 ```
 
-Open a fresh session in your agent runtime and verify that the 16 `pm-*` skills appear. To undo at any time, pass `--unlink`.
+Open a fresh session in your agent runtime and verify that the 18 `pm-*` skills appear. To undo at any time, pass `--unlink`.
 
 ## Step 2: Initialize Your Private PM Workspace (Once Per Company)
 
@@ -42,8 +42,10 @@ pm-setup
 
 - `workspace.yaml`: tracker keys, docs tool config, and paths to your product repositories
 - `PRODUCT_CONTEXT.md`: product overview, ICP, user roles, core features, strategic priorities
-- `config/company-context.md`: business model, competitors, team context
+- `config/company-context.md`: business model, ARR tiers/segments, competitors, team context
+- `config/strategy-context.md` (optional): current OKRs, active bets, explicit non-bets
 - `config/tech-stack.md`: architecture and deployment overview
+- `config/ai-constraints.md` (optional): approved models, privacy/residency rules, latency/cost ceilings, eval standards
 - `config/story-standards.md`: your team's story format, roles, and module prefixes
 - `config/design-system.md` (optional): tokens, component library, Figma links
 - `knowledge/`, `projects/`, `reports/`: local directories for learnings, PRDs, prototypes, and reports

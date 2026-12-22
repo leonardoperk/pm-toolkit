@@ -1,46 +1,54 @@
 ---
 name: pm-compete
-description: Research competitors in parallel across chosen dimensions and synthesize a structured comparison matrix, positioning recommendations, and whitespace opportunities with strict source verification. Use when preparing roadmap strategy, PRD evidence, or market positioning.
+description: Research competitors in parallel across commercial and product dimensions (positioning, pricing/packaging teardown, capabilities, win/loss objections, AI moats) with strict source verification, producing a comparison matrix, DHM/Rumelt positioning angles, whitespace opportunities, and optional sales battlecard.
 ---
 
 # PM Compete
 
-Runs parallel competitor research (one independent research unit per competitor) and synthesizes verified landscape insights relative to your product.
+Runs parallel competitor research (one independent research unit per competitor) and synthesizes verified landscape insights, pricing/packaging trade-offs, and practical win/loss positioning relative to your product.
+
+## Input Contract
+
+- **Accepted channels:** Live web/docs/pricing research, CRM win/loss notes, pasted competitor pages/changelogs, customer reviews, or existing `pm-signals` Mode B loss themes. Works standalone without `workspace.yaml`.
+- **Hard minimum:** Target competitor names (up to 5) or competitor URLs/docs, plus at least a 2-sentence description of our own product and ICP (from `PRODUCT_CONTEXT.md` or user prompt).
+- **Graceful degradation:** Optional `config/company-context.md` (pricing/segments) and CRM win/loss data. If win/loss data is missing, state at the top: `Missing context: internal win/loss data -> positioning relies on public sources only; verify objections with Sales/CS.`
 
 ## Before You Start
 
-1. Read `PRODUCT_CONTEXT.md` and `config/company-context.md` in the PM Workspace to anchor our positioning, ICP, and differentiators. If missing, ask for a brief product summary.
-2. Confirm: which competitors to analyze (up to 5) and which dimensions matter (capabilities, pricing/packaging, positioning, target segment, UX/reviews, integrations, traction).
-3. State the planned sources per dimension (official sites, docs, changelogs, pricing pages, review platforms) before launching research.
+1. Read `PRODUCT_CONTEXT.md`, `config/company-context.md`, and `config/strategy-context.md` in the PM Workspace (if present) to anchor positioning, ICP, and differentiators.
+2. Confirm competitors (up to 5), output mode (`strategic-landscape` default, or `sales-battlecard`), and priority dimensions (capabilities, **pricing/packaging & AI monetization**, positioning, target segment, integrations/ecosystem, enterprise readiness, UX/reviews, **AI moat vs. commodity wrapper**).
+3. State the planned sources per dimension before launching research.
 
 ## Workflow
 
 ### 1. Parallel Research (Independent Data Sources)
-Because each competitor is an independent dataset, research them in parallel (using parallel subagents where supported, or sequential passes if single-agent). Every research prompt must enforce strict sourcing:
+Because each competitor is an independent dataset, research them in parallel (using parallel subagents where supported, or sequential isolated passes if single-agent). Every research brief must enforce strict sourcing:
 - Tag every external factual claim with `[verified: <URL>]` or `[unverified]`.
 - Separate literal facts from inferences (`[inference]`).
-- Never invent pricing tiers, feature availability, or company size; state `"not verified"` when a source is thin or missing.
+- Never invent pricing tiers, seat minimums, AI credit costs, or customer counts; write `"not verified"` when opaque or gated behind "Contact Sales".
 
 Per competitor, capture:
-- Brief overview (product focus, target segment, rough scale if verified)
-- Findings per requested dimension with source tags
-- Strengths and weaknesses relative to our product
+- Overview (focus, ICP/segment, verified scale signals)
+- **Pricing & Packaging teardown:** tier boundaries, gated enterprise features (SSO/RBAC/audit logs), usage/AI add-on pricing, switching/migration lock-in
+- Capabilities & AI positioning (real data/workflow moat vs. thin LLM wrapper)
+- Common praise and recurring complaints from reviews/win-loss notes
+- Relative strengths and weaknesses vs. our product
 
-### 2. Synthesize
-Combine findings into four sections:
-1. **Competitive Landscape Table:** Side-by-side comparison across requested dimensions (mark gaps honestly as `unverified` rather than guessing).
-2. **Strategic Insights:** Patterns, convergence, and differentiators across the field.
-3. **Positioning Recommendations:** Concrete angles where our product can stand apart.
-4. **Whitespace Opportunities:** Underserved user needs ready to feed into `pm-prototype` or `pm-prd`.
-
-Optional framing: apply [rumelt-strategy-kernel.md](../../references/frameworks/rumelt-strategy-kernel.md), [gibson-biddle-dhm.md](../../references/frameworks/gibson-biddle-dhm.md), or [swot-analysis.md](../../references/frameworks/swot-analysis.md) when strategic positioning is the goal.
+### 2. Synthesize (Single Context)
+Apply [gibson-biddle-dhm.md](../../references/frameworks/gibson-biddle-dhm.md) and, when shaping strategic positioning, [rumelt-strategy-kernel.md](../../references/frameworks/rumelt-strategy-kernel.md). Produce:
+1. **Competitive Landscape & Packaging Matrix:** Side-by-side comparison across dimensions (honestly marking gaps `unverified`).
+2. **DHM Moat Check:** Where competitors have durable advantages (`Hard to Copy`) vs. easy-to-neutralize features.
+3. **Strategic Insights & Positioning Recommendations:** Concrete angles where our product can win (and segments where we should *not* chase parity).
+4. **Whitespace Opportunities:** Underserved user needs ready for `pm-prototype`, `pm-prd`, or `pm-decision`.
+5. **Optional Sales Battlecard *(when requested)*:** 1-page rep cheat sheet (When we win / When we lose / Landmine questions to expose competitor gaps / Honest objection handling / Verified pricing notes).
 
 ### 3. Save Report & Capture Learnings
 - Save to `reports/competitive/[YYYY-MM]-[topic]-competitive-research.md` in the PM Workspace.
-- Ask once whether to record key takeaways in `knowledge/customer-insights.md` (under `## Competitive Insights`) in the PM Workspace.
+- Ask once whether to record durable takeaways in `knowledge/customer-insights.md` (under `## Competitive Insights`).
 
 ## Rules
 
-- **Strict sourcing discipline:** Formatting a table does not upgrade confidence. Thin evidence must be labeled thin.
-- **Parallelize only for independence:** One research pass per competitor, then synthesize in one context.
+- **Strict sourcing discipline:** A clean table never upgrades confidence. Mark thin or gated evidence explicitly.
+- **No parity chasing:** Never recommend copying a competitor feature without tying it to ICP demand, DHM defensibility, or deal loss evidence.
+- **Parallelize only for independence:** One research unit per competitor, then synthesize in one context.
 - **Workspace only:** Write reports and learnings strictly to the PM Workspace, never into `pm-toolkit`.

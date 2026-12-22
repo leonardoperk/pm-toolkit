@@ -59,7 +59,7 @@ Wait for the required CI check (`check`) with a single blocking command (e.g. `g
 
 ### 6. Close the Loop
 - Update the Story ticket in the tracker (status Done, PR link, archived change path, verification summary).
-- Note that `openspec/changes/archive/[YYYY-MM-DD]-<name>/` is now ready as input for `pm-docs-review`, `pm-release-notes`, and `pm-outcome`.
+- Note that `openspec/changes/archive/[YYYY-MM-DD]-<name>/` is now ready as input for `pm-docs-review`, `pm-launch`, and `pm-outcome`.
 
 ## Rules
 
