@@ -4,6 +4,13 @@ A portable, LLM-agnostic PM setup covering the full loop from discovery and stra
 
 I built this for my own work because no off-the-shelf setup fit how I actually work. This repo holds the generic tool layer only: zero company data, ready to plug into a private PM workspace and any product code repository.
 
+> [!NOTE]
+> **Build your own setup.**
+>
+> Some of the PM skills in here come straight from the job: I was working at an AI startup and built what I needed, when I needed it. Others come out of my own head. It's a collection of what I've already used at companies and what I believe works well. They will still change a lot, and some of them depend on the product or company.
+>
+> What matters is being able to build a system like this yourself, one that fits your own product, company and way of working.
+
 ## How the pieces connect
 
 ```text
