@@ -98,20 +98,26 @@ Three things stay strictly separated so the toolkit works across companies, repo
 
 Because the skills follow the open `agentskills.io` format with zero vendor-specific tool syntax, one `skills/` folder loads into **Antigravity / Gemini**, **Claude Code**, **OpenAI Codex**, and **Cursor** via `scripts/link_skills.py`.
 
-## Outcomes from my own use
+## Proven in use
 
-- Drafting a PRD went from the better part of a day to under an hour. The interview structures the thinking instead of leaving me staring at a blank template.
-- An epic forecast projected 14 sprints for work that had been scheduled for 5, far enough off that it triggered a strategic rethink instead of a quiet reschedule.
-- A clickable prototype built with this workflow validated an automation redesign that was later built out and shipped as a product feature.
-- Building and maintaining my own tooling became routine; this repo is part of that.
+Parts of this toolkit come from earlier workflows I used in day-to-day B2B SaaS work; others were built and verified in v2:
+
+**From earlier day-to-day SaaS use (predecessor workflows behind `pm-prd`, `pm-forecast`, `pm-prototype`):**
+- Drafting a PRD went from the better part of a day to under an hour, using the interview to structure the thinking instead of starting from a blank template.
+- An epic forecast projected 14 sprints for work scheduled for 5, far enough off to trigger a strategic rethink instead of a quiet reschedule.
+- A clickable prototype validated an automation redesign that was later built out and shipped as a product feature.
+
+**Verified on the current v2 toolkit:**
+- The Path A SDD loop (`pm-spec` -> `pm-build` -> `pm-ship`, including `sdd_check_parity.py` and `sdd_check_sync.py`) shipped real features to a live web PWA and ran end-to-end on a Node.js CLI test repo.
+- The `pm-docs-review` classifier holds 100% recall and 94% precision across 29 human-confirmed stories in raw ticket wording ([evals/docs-classification/](evals/docs-classification/README.md)).
 
 ## Honest limitations
 
-- It does not replace product judgment. Forecasts assume stable teams and comparable story sizes; automated reviews are a first pass, not sign-off; CI proves scenarios pass, not that you wrote the right scenarios.
-- `pm-decision`, `pm-ai-eval`, `pm-launch`, and the upgraded Input Contract / SaaS+AI sections are newly added and verified by automated integrity and script tests, not yet field-tested across multiple quarters with a live team.
-- `pm-handover` has been validated for story format and zero-loss scenario coverage, not yet measured with a live engineering team over multiple sprints.
-- The v2 SDD scripts and full Path A loop have been tested on a real web PWA (`sdd_check_parity.py`, `sdd_check_sync.py`) and end-to-end on a Node.js CLI test repo; multi-service enterprise repos remain unverified.
-- Requires real context and data to be useful. An unconfigured workspace triggers explicit degradation notes and generic output.
+- Does not replace product judgment. Forecasts assume stable teams and comparable story sizes; automated reviews are a first pass, not sign-off; CI proves scenarios pass, not that you wrote the right scenarios.
+- `pm-decision`, `pm-ai-eval`, `pm-launch`, the qualitative mode in `pm-signals`, and the upgraded Input Contract / SaaS+AI sections are covered by automated integrity and script tests, not yet field-tested across multiple quarters with a live team.
+- `pm-handover` is verified for story format and zero-loss scenario coverage, not yet measured with a live engineering team over multiple sprints.
+- The SDD layer builds on OpenSpec for spec management; my wrapper skills and scripts have so far been tested on single-repo projects (a web PWA and a Node.js CLI repo), not yet across multi-service enterprise repos.
+- Requires real context and data to produce sharp output. Without them, skills flag missing context explicitly and fall back to generic output.
 
 ## Getting started
 
